@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BajaJembatan — Kalkulator Struktur Baja Jembatan SNI 9393:2025</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: #26293B;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Blueprint Grid for Technical SVG Card */
+    .blueprint-grid {
+      background-color: #FAFBFD;
+      background-image:
+        linear-gradient(to right, rgba(100, 88, 200, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(100, 88, 200, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].eng-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #E5E8F5;
+      outline: none;
+    }
+    input[type="range"].eng-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #6458C8;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 7px rgba(100, 88, 200, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].eng-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    /* Clean Numeric & Select Inputs */
+    .eng-input {
+      background-color: #F7F8FC;
+      border: 1.5px solid #E5E9F5;
+      color: #26293B;
+      transition: all 0.18s ease;
+    }
+    .eng-input:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: #6458C8;
+      box-shadow: 0 0 0 3px rgba(100, 88, 200, 0.14);
+    }
+    .eng-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Formatted HTML Fractions */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.15;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid #5245B5;
+      padding: 0 4px 2px 4px;
+    }
+    .frac .den {
+      padding: 2px 4px 0 4px;
+    }
+
+    /* Mode Pemula Toggle */
+    body.hide-hints .beginner-hint {
+      display: none !important;
+    }
+
+    /* Compact Timeline Mode */
+    .timeline-compact .step-desc,
+    .timeline-compact .step-sub {
+      display: none;
+    }
+
+    /* Pulse Animation for Buckling Curve Dot */
+    @keyframes pulseRing {
+      0%, 100% { r: 7; opacity: 0.55; }
+      50% { r: 14; opacity: 0.08; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2s ease-in-out infinite;
+    }
+
+    /* Custom Thin Scrollbars */
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(100, 88, 200, 0.24); border-radius: 9999px; }
+    .thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 88, 200, 0.5); }
+
+    /* Print Stylesheet: Only display formal print sheet */
+    #print-sheet { display: none; }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #111827 !important;
+      }
+      body > *:not(#print-sheet) {
+        display: none !important;
+      }
+      #print-sheet {
+        display: block !important;
+        padding: 20px 28px;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      }
+      #print-sheet pre {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        line-height: 1.55;
+        color: #111827;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-[#D4DDF0] to-[#C5D0E8] p-2 sm:p-3 antialiased selection:bg-[#6458C8]/20 selection:text-[#4C3FA8]">
+
+  <!-- Dedicated Print Sheet (Visible only on @media print) -->
+  <div id="print-sheet">
+    <div style="border-bottom: 2px solid #4C3FA8; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end;">
+      <div>
+        <div style="font-size: 11px; font-weight: 800; color: #5245B5; text-transform: uppercase; letter-spacing: 0.08em;">BajaJembatan • SNI 9393:2025</div>
+        <div id="print-title" style="font-size: 18px; font-weight: 800; color: #111827; margin-top: 2px;">Laporan Perhitungan Struktur Baja Jembatan</div>
+      </div>
+      <div id="print-date" style="font-size: 10.5px; color: #4B5563; font-family: 'JetBrains Mono', monospace;"></div>
+    </div>
+    <pre id="print-body"></pre>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="bg-[#26293B] text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 border border-white/10">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toast-msg" class="text-xs sm:text-sm font-semibold">Berhasil!</span>
+    </div>
+  </div>
+
+  <!-- Searchable Kamus Istilah Modal -->
+  <div id="glossary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1C1938]/55 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white rounded-[26px] max-w-2xl w-full max-h-[86vh] flex flex-col shadow-2xl border border-[#E8ECF5] overflow-hidden">
+      <div class="p-5 bg-gradient-to-r from-[#6B5FD3] to-[#4C3FA8] text-white flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-white/80">Panduan Pemula • SNI 9393:2025</span>
+          <h3 class="text-lg font-extrabold mt-0.5">Kamus Istilah &amp; Simbol Struktur Baja</h3>
+        </div>
+        <button type="button" onclick="closeGlossary()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 border-b border-[#E8ECF5] bg-[#F7F8FC]">
+        <input id="glossary-search" type="text" placeholder="Cari simbol atau istilah (misal: Fy, KL/r, geser blok, te, Lc)..."
+          oninput="filterGlossary(this.value)"
+          class="eng-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white" />
+      </div>
+      <div id="glossary-list" class="p-4 sm:p-5 overflow-y-auto thin-scroll grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></div>
+      <div class="p-3.5 bg-[#F7F8FC] border-t border-[#E8ECF5] flex justify-end">
+        <button type="button" onclick="closeGlossary()" class="px-5 py-2 rounded-xl bg-[#6458C8] hover:bg-[#5245B5] text-white text-xs font-bold cursor-pointer">Tutup Kamus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Report Preview & Copy Modal -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1C1938]/55 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white rounded-[26px] max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-[#E8ECF5] overflow-hidden">
+      <div class="p-4 sm:p-5 bg-gradient-to-r from-[#6B5FD3] to-[#4C3FA8] text-white flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[10.5px] font-bold uppercase tracking-wider text-white/80">Ekspor &amp; Bagikan Hasil • SNI 9393:2025</span>
+          <h3 class="text-base sm:text-lg font-extrabold mt-0.5">Pratinjau &amp; Salin Laporan Perhitungan</h3>
+        </div>
+        <button type="button" onclick="closeReportModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 border-b border-[#E8ECF5] bg-[#F7F8FC] space-y-3">
+        <div>
+          <label for="report-custom-title" class="block text-[11px] font-extrabold text-[#3F455C] mb-1">Nama Elemen / Judul Catatan <span class="font-normal text-[#7A819A]">(Opsional)</span></label>
+          <input id="report-custom-title" type="text" placeholder="Contoh: Batang Diagonal D1 - Jembatan Rangka Baja"
+            oninput="app.reportTitle = this.value; updateReportPreview()"
+            class="eng-input w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex flex-wrap p-1 rounded-2xl bg-[#ECEEF7] gap-1">
+            <button type="button" id="rep-tab-umum" onclick="setReportStyle('umum')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#6458C8] text-white shadow-sm">
+              Mudah Dipahami (Umum)
+            </button>
+            <button type="button" id="rep-tab-formal" onclick="setReportStyle('formal')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-[#5E6478] hover:text-[#26293B]">
+              Laporan Lengkap (Formal)
+            </button>
+            <button type="button" id="rep-tab-wa" onclick="setReportStyle('wa')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-[#5E6478] hover:text-[#26293B]">
+              Ringkas (WhatsApp / Chat)
+            </button>
+          </div>
+          <span id="report-meta-count" class="text-[11px] font-mono font-semibold text-[#7A819A]">0 baris · 0 karakter</span>
+        </div>
+      </div>
+
+      <div class="p-4 flex-1 overflow-y-auto thin-scroll bg-[#FAFBFD]">
+        <pre id="report-preview-text" class="w-full p-4 rounded-2xl bg-white border border-[#E5E9F5] font-mono text-[11.5px] sm:text-xs text-[#26293B] leading-relaxed whitespace-pre-wrap break-words select-all shadow-inner"></pre>
+      </div>
+
+      <div class="p-4 bg-[#F7F8FC] border-t border-[#E8ECF5] flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="downloadReportTxt()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#ECE9FD] border border-[#DCE0F0] text-[#4C3FA8] text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5">
+            ⬇ Unduh (.txt)
+          </button>
+          <button type="button" onclick="printReportPdf()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#ECE9FD] border border-[#DCE0F0] text-[#4C3FA8] text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5">
+            🖨 Cetak / PDF
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeReportModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-[#5E6478] hover:bg-[#E8ECF5] transition cursor-pointer">Tutup</button>
+          <button type="button" id="btn-copy-modal" onclick="copyReportFromModal()" class="px-5 py-2 rounded-xl bg-[#6458C8] hover:bg-[#5245B5] text-white text-xs font-extrabold shadow-md shadow-[#6458C8]/25 transition cursor-pointer flex items-center gap-1.5">
+            📋 Salin Laporan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-drawer-backdrop" onclick="closeMobileDrawer()" class="fixed inset-0 z-40 bg-[#1C1938]/45 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN ROUNDED APP SHELL (3-COLUMN DESKTOP SPLIT-PANE)                    -->
+  <!-- ======================================================================= -->
+  <div class="max-w-[1600px] mx-auto bg-[#F7F8FC] rounded-[28px] shadow-2xl border border-white/80 lg:h-[calc(100vh-24px)] lg:overflow-hidden flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Header Bar (Visible < lg) -->
+    <div class="lg:hidden flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-[#6B5FD3] to-[#5245B5] text-white rounded-t-[26px]">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="openMobileDrawer()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-bold text-base cursor-pointer" aria-label="Buka Menu">☰</button>
+        <div>
+          <div class="text-sm font-extrabold leading-none">BajaJembatan</div>
+          <div id="mobile-mod-label" class="text-[11px] text-white/80 mt-0.5">Batang Tekan • SNI 9393:2025</div>
+        </div>
+      </div>
+      <div class="inline-flex p-0.5 rounded-full bg-white/15 border border-white/20">
+        <button type="button" id="mpane-btn-input" onclick="setMobilePane('input')" class="px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4C3FA8] cursor-pointer">Input</button>
+        <button type="button" id="mpane-btn-hasil" onclick="setMobilePane('hasil')" class="px-3 py-1 rounded-full text-xs font-bold text-white cursor-pointer">Hasil</button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- COLUMN 1: LEFT SIDEBAR (w-[235px] Desktop, Slide-Over Drawer Mobile)-->
+    <!-- =================================================================== -->
+    <aside id="left-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-[255px] lg:w-[235px] shrink-0 bg-gradient-to-b from-[#6458C8] to-[#5245B5] text-white p-4 flex flex-col justify-between gap-4 overflow-y-auto thin-scroll -translate-x-full lg:translate-x-0 transition-transform duration-200 lg:rounded-l-[27px]">
+      <div class="space-y-5">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 16h20"/><path d="M4 16V8l4 8 4-8 4 8 4-8v8"/><path d="M2 8h20"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-extrabold tracking-tight leading-none">BajaJembatan</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-white/15 font-mono text-[10px] font-bold">SNI 9393:2025</span>
+            </div>
+          </div>
+          <button type="button" onclick="closeMobileDrawer()" class="lg:hidden w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+        </div>
+
+        <!-- Section: MODUL PERHITUNGAN -->
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-white/60 px-2 mb-2">Modul Perhitungan</div>
+          <nav class="space-y-1.5" aria-label="Modul Perhitungan">
+            <button type="button" onclick="switchTab('tekan')" id="nav-tekan" class="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-2xl text-left transition cursor-pointer">
+              <span class="nav-icon w-8 h-8 rounded-xl flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v6m0 0-3-3m3 3 3-3M12 21v-6m0 0-3 3m3-3 3 3"/><rect x="6" y="10" width="12" height="4" rx="1"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-extrabold leading-tight">Batang Tekan</span>
+                <span class="nav-sub block text-[10px] truncate">Kolom &amp; rangka tekan (§9.3)</span>
+              </span>
+            </button>
+
+            <button type="button" onclick="switchTab('tarik')" id="nav-tarik" class="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-2xl text-left transition cursor-pointer">
+              <span class="nav-icon w-8 h-8 rounded-xl flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h6m-6 0 3-3m-3 3 3 3M21 12h-6m6 0-3-3m3 3-3 3"/><rect x="9" y="8" width="6" height="8" rx="1"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-extrabold leading-tight">Batang Tarik</span>
+                <span class="nav-sub block text-[10px] truncate">Pelat &amp; profil tarik (§8.2)</span>
+              </span>
+            </button>
+
+            <button type="button" onclick="switchTab('baut')" id="nav-baut" class="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-2xl text-left transition cursor-pointer">
+              <span class="nav-icon w-8 h-8 rounded-xl flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 19 6 19 14 12 18 5 14 5 6 12 2"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-extrabold leading-tight">Sambungan Baut</span>
+                <span class="nav-sub block text-[10px] truncate">Baut tumpu &amp; blok (§13.2)</span>
+              </span>
+            </button>
+
+            <button type="button" onclick="switchTab('las')" id="nav-las" class="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-2xl text-left transition cursor-pointer">
+              <span class="nav-icon w-8 h-8 rounded-xl flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V5M4 20h15M4 11l9 9"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-extrabold leading-tight">Sambungan Las</span>
+                <span class="nav-sub block text-[10px] truncate">Las sudut / fillet (§13.3)</span>
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Section: ALAT BANTU -->
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-white/60 px-2 mb-2">Alat Bantu</div>
+          <div class="space-y-1.5">
+            <label class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-white/15 border border-white/15 cursor-pointer select-none">
+              <div>
+                <div class="text-xs font-extrabold leading-tight">Mode Pemula</div>
+                <div class="text-[10px] text-white/75">Panduan tiap input</div>
+              </div>
+              <input id="beginner-toggle" type="checkbox" checked onchange="toggleBeginnerMode()" class="w-4 h-4 accent-[#FF6B8E] rounded cursor-pointer" />
+            </label>
+
+            <button type="button" onclick="resetActiveModule(); closeMobileDrawer()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/15 text-left transition cursor-pointer">
+              <span class="text-sm">↺</span>
+              <span class="text-xs font-bold">Reset Input</span>
+            </button>
+            <button type="button" onclick="openReportModal(); closeMobileDrawer()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/15 text-left transition cursor-pointer">
+              <span class="text-sm">📋</span>
+              <span class="text-xs font-bold">Salin Laporan</span>
+            </button>
+            <button type="button" onclick="openGlossary(); closeMobileDrawer()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/15 text-left transition cursor-pointer">
+              <span class="text-sm">💡</span>
+              <span class="text-xs font-bold">Kamus Istilah</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="px-3 py-2.5 rounded-2xl bg-black/15 text-[10.5px] text-white/80 font-mono flex items-center justify-between">
+        <span>Modulus E</span>
+        <span class="font-bold text-white">200.000 MPa</span>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- COLUMN 2: MIDDLE-LEFT PANEL — PANEL INPUT (Independent Scroll)      -->
+    <!-- =================================================================== -->
+    <section id="pane-input" class="w-full lg:w-[410px] xl:w-[440px] shrink-0 lg:h-full lg:overflow-y-auto thin-scroll border-b lg:border-b-0 lg:border-r border-[#E8ECF5] bg-[#F7F8FC] p-4 space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E8ECF5]">
+        <div>
+          <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#6458C8]">Panel Input</span>
+          <h1 id="input-panel-title" class="text-base sm:text-lg font-extrabold text-[#26293B] leading-tight">Batang Tekan Aksial</h1>
+        </div>
+        <button type="button" onclick="resetActiveModule()" class="px-3 py-1.5 rounded-full bg-[#ECE9FD] hover:bg-[#DFDAFB] text-[#5245B5] text-[11px] font-extrabold transition cursor-pointer shrink-0">
+          ↺ Reset
+        </button>
+      </div>
+
+      <div id="input-cards-wrap" class="space-y-4 pb-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- COLUMN 3: RIGHT PANEL — HASIL & VISUALISASI LIVE (Independent Scroll)-->
+    <!-- =================================================================== -->
+    <main id="pane-hasil" class="hidden lg:block flex-1 min-w-0 lg:h-full lg:overflow-y-auto thin-scroll bg-[#F7F8FC]">
+      <!-- Sticky Top Verdict Banner -->
+      <div class="sticky top-0 z-20 bg-[#F7F8FC]/95 backdrop-blur-md px-4 sm:px-5 pt-4 pb-3 border-b border-[#E8ECF5]">
+        <div id="sticky-verdict-banner" class="bg-white rounded-[22px] p-4 shadow-sm border border-[#E8ECF5]"></div>
+      </div>
+
+      <!-- Scrollable Results Body -->
+      <div class="p-4 sm:p-5 space-y-5 pb-10">
+        <!-- Visual Row: Hero Purple Chart Card + Technical SVG Schematic Card -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <section class="xl:col-span-7 bg-gradient-to-br from-[#6B5FD3] to-[#4C3FA8] rounded-[24px] p-5 text-white shadow-lg shadow-[#5245B5]/20 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 id="hero-title" class="text-sm sm:text-base font-extrabold tracking-tight">Kurva Tekuk Interaktif</h2>
+                <p id="hero-sub" class="text-[11.5px] text-white/80 mt-0.5"></p>
+              </div>
+              <span id="hero-clause" class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20 font-mono text-[10.5px] font-bold shrink-0">SNI §9.3</span>
+            </div>
+            <div id="hero-svg" class="my-3 flex items-center justify-center min-h-[195px]"></div>
+            <div id="hero-footer-pills" class="grid grid-cols-3 gap-2 pt-1"></div>
+          </section>
+
+          <section class="xl:col-span-5 bg-white rounded-[24px] p-4 sm:p-5 border border-[#E8ECF5] shadow-sm flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 id="svg-card-title" class="text-sm font-extrabold text-[#26293B]">Skema Penampang</h3>
+                <p id="svg-card-sub" class="text-[11px] text-[#7A819A]">Proporsi diperbarui otomatis</p>
+              </div>
+              <span id="svg-card-badge" class="px-2.5 py-1 rounded-full bg-[#F6F5FE] text-[#5245B5] font-mono text-[10px] font-bold">Live SVG</span>
+            </div>
+            <div id="tech-svg" class="blueprint-grid rounded-2xl border border-[#E8ECF5] p-3 flex items-center justify-center min-h-[185px]"></div>
+            <div id="prop-chips" class="grid grid-cols-2 gap-2"></div>
+          </section>
+        </div>
+
+        <!-- 3 Floating Compliance Check Cards -->
+        <div id="check-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+
+        <!-- Rincian Langkah Perhitungan (Visual Stepper Timeline) -->
+        <section class="bg-white rounded-[24px] p-4 sm:p-5 border border-[#E8ECF5] shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-[#E8ECF5]">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-[#26293B]">Rincian Langkah Perhitungan</h3>
+              <p class="text-[11.5px] text-[#7A819A] mt-0.5">Alur rumus SNI 9393:2025 dengan substitusi angka secara langsung.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex p-0.5 rounded-full bg-[#F2F3FA]">
+                <button type="button" id="tl-btn-full" onclick="setTimelineView('full')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#6458C8] text-white cursor-pointer">Lengkap</button>
+                <button type="button" id="tl-btn-compact" onclick="setTimelineView('compact')" class="px-3 py-1 rounded-full text-[11px] font-bold text-[#6B7280] cursor-pointer">Ringkas</button>
+              </div>
+              <button type="button" onclick="openReportModal()" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-[#ECE9FD] hover:bg-[#DFDAFB] text-[#5245B5] cursor-pointer">📋 Salin Laporan</button>
+            </div>
+          </div>
+          <div id="timeline-container" class="relative space-y-4"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ENGINEERING ENGINE (SNI 9393:2025) & REACTIVE UI LOGIC                  -->
+  <!-- ======================================================================= -->
+  <script>
+    const E_STEEL = 200000;
+    const STEEL_GRADES = {
+      BJ34: { label: 'BJ 34', fy: 210, fu: 340 },
+      BJ37: { label: 'BJ 37', fy: 240, fu: 370 },
+      A36:  { label: 'Grade 36 (ASTM A36)', fy: 248, fu: 400 },
+      BJ41: { label: 'BJ 41', fy: 250, fu: 410 },
+      BJ50: { label: 'BJ 50', fy: 290, fu: 500 },
+    };
+    const BOLT_EMIN = { 16: 22, 20: 26, 22: 29, 24: 32, 27: 36, 30: 40 };
+
+    const PRESETS_PSR = [
+      { name: 'Hollow 200×200×8', B: 200, H: 200, t: 8 },
+      { name: 'Hollow 150×150×6', B: 150, H: 150, t: 6 },
+      { name: 'Hollow 250×250×10', B: 250, H: 250, t: 10 },
+      { name: 'Hollow 300×200×12', B: 300, H: 200, t: 12 },
+    ];
+    const PRESETS_WF = [
+      { name: 'WF 200×200×8×12', H: 200, Bf: 200, tw: 8, tf: 12 },
+      { name: 'WF 250×125×6×9', H: 250, Bf: 125, tw: 6, tf: 9 },
+      { name: 'WF 300×300×10×15', H: 300, Bf: 300, tw: 10, tf: 15 },
+      { name: 'WF 400×200×8×13', H: 400, Bf: 200, tw: 8, tf: 13 },
+    ];
+    const PRESETS_CHS = [
+      { name: 'CHS Ø168.3×6.3', D: 168.3, t: 6.3 },
+      { name: 'CHS Ø219.1×8.0', D: 219.1, t: 8.0 },
+      { name: 'CHS Ø273.0×10.0', D: 273.0, t: 10.0 },
+    ];
+    const PRESETS_PELAT = [
+      { name: 'Pelat 220×12', b: 220, t: 12 },
+      { name: 'Pelat 150×10', b: 150, t: 10 },
+      { name: 'Pelat 300×16', b: 300, t: 16 },
+    ];
+    const PRESETS_SIKU = [
+      { name: 'Siku L 100×100×10', B1: 100, B2: 100, t: 10 },
+      { name: 'Siku L 120×120×12', B1: 120, B2: 120, t: 12 },
+      { name: 'Siku L 150×150×15', B1: 150, B2: 150, t: 15 },
+    ];
+
+    const GLOSSARY_ITEMS = [
+      { sym: 'Pu (kN)', title: 'Gaya Terfaktor', desc: 'Beban rencana (kombinasi beban terfaktor) yang bekerja pada batang atau sambungan jembatan.' },
+      { sym: 'Pr / φRn (kN)', title: 'Ketahanan Desain', desc: 'Kapasitas aman struktur setelah dikalikan faktor reduksi φ. Syarat aman: Pu ≤ Pr.' },
+      { sym: 'Fy & Fu (MPa)', title: 'Tegangan Leleh & Putus', desc: 'Fy adalah batas baja mulai melendut permanen; Fu adalah kuat tarik maksimum sebelum baja putus.' },
+      { sym: 'Ag & An (mm²)', title: 'Luas Bruto & Netto', desc: 'Ag adalah luas penampang utuh; An adalah luas sisa setelah dikurangi lubang baut.' },
+      { sym: 'KL/r', title: 'Rasio Kelangsingan', desc: 'Perbandingan panjang tekuk efektif (K·L) terhadap jari-jari girasi terkecil (r_min). Batas utama ≤ 120.' },
+      { sym: 'P0 & Pe (kN)', title: 'Beban Leleh & Euler', desc: 'P0 = Fy·Ag adalah kuat leleh penampang; Pe adalah beban tekuk elastik Euler. Rasio P0/Pe ≤ 2,25 = tekuk inelastik.' },
+      { sym: 'U & Rp', title: 'Shear Lag & Reduksi Lubang', desc: 'U memperhitungkan distribusi tegangan tidak merata pada sambungan tarik; Rp = 1,0 untuk lubang dibor penuh.' },
+      { sym: 'Lc (mm)', title: 'Jarak Bersih Tepi', desc: 'Jarak bersih dari pinggir lubang baut ke tepi pelat (e − dh/2), menentukan kuat tumpu pelat.' },
+      { sym: 'Geser Blok', title: 'Block Shear (§13.4)', desc: 'Pola kegagalan robeknya satu blok pelat di sekitar grup baut akibat kombinasi geser dan tarik.' },
+      { sym: 'te = 0,707·w', title: 'Tenggorok Efektif Las', desc: 'Ketebalan bidang kritis segitiga las sudut dengan ukuran kaki las w.' },
+    ];
+
+    // Default initial state generator (used on load and on Reset)
+    function getDefaultState(mod) {
+      if (mod === 'tekan') {
+        return {
+          Pu: 700, L: 4000, K: 1.0, kPreset: '1.0', lamMax: 120,
+          grade: 'BJ34', Fy: 210, Fu: 340,
+          shape: 'psr',
+          B: 200, H: 200, t: 8,
+          wfH: 200, wfBf: 200, wfTw: 8, wfTf: 12,
+          D: 219.1, chsT: 8.0,
+          L1: 100, L2: 100, Lt: 10,
+          manAg: 6144, manR: 78.45, manB: 176, manT: 8,
+          builtup: false, buA: 600, buH: 180, buRib: 25,
+        };
+      }
+      if (mod === 'tarik') {
+        return {
+          Pu: 400, grade: 'A36', Fy: 248, Fu: 400,
+          shape: 'pelat',
+          b: 220, t: 12,
+          L1: 100, L2: 100, Lt: 10,
+          wfH: 200, wfBf: 200, wfTw: 8, wfTf: 12,
+          manAg: 2640, manT: 12,
+          dh: 24, nLubang: 2, Rp: 1.0, U: 1.0,
+        };
+      }
+      if (mod === 'baut') {
+        return {
+          mode: 'analisis', Pu: 400, Fub: 830, d: 22, dh: 24, Ns: 1, koef: 0.56,
+          t: 12, grade: 'A36', Fy: 248, Fu: 400,
+          p: 70, g: 100, e: 60, nBaris: 2, nKolom: 2,
+          useBs: false, Avg: 3120, Avn: 2256, Atn: 912, Ubs: 1.0, Rp: 1.0,
+        };
+      }
+      return {
+        mode: 'analisis', Pu: 180, w: 6, nGaris: 2, Le: 100,
+        fexxPreset: '490', Fexx: 490,
+        T: 10, t: 10, nBidang: 2, grade: 'A36', Fy: 248, Fu: 400,
+      };
+    }
+
+    const app = {
+      tab: 'tekan',
+      mobilePane: 'input',
+      timelineView: 'full',
+      reportStyle: 'umum',
+      reportTitle: '',
+      reportData: { tekan: null, tarik: null, baut: null, las: null },
+      tekan: getDefaultState('tekan'),
+      tarik: getDefaultState('tarik'),
+      baut:  getDefaultState('baut'),
+      las:   getDefaultState('las'),
+    };
+
+    // Helpers
+    const fmt = (v, d = 2) => Number.isFinite(v)
+      ? v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d })
+      : '—';
+    const frac = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+    const safePos = (v, fallback = 0.001) => (Number.isFinite(v) && v > 0 ? v : fallback);
+
+    // Toast, Drawer, Modal & Mobile Pane Controls
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function openMobileDrawer() {
+      document.getElementById('left-sidebar').classList.remove('-translate-x-full');
+      document.getElementById('mobile-drawer-backdrop').classList.remove('hidden');
+    }
+    function closeMobileDrawer() {
+      document.getElementById('left-sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobile-drawer-backdrop').classList.add('hidden');
+    }
+    function setMobilePane(pane) {
+      app.mobilePane = pane;
+      const pIn = document.getElementById('pane-input');
+      const pOut = document.getElementById('pane-hasil');
+      const bIn = document.getElementById('mpane-btn-input');
+      const bOut = document.getElementById('mpane-btn-hasil');
+      if (pane === 'input') {
+        pIn.classList.remove('hidden'); pOut.classList.add('hidden');
+        bIn.className = 'px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4C3FA8] cursor-pointer';
+        bOut.className = 'px-3 py-1 rounded-full text-xs font-bold text-white cursor-pointer';
+      } else {
+        pIn.classList.add('hidden'); pOut.classList.remove('hidden');
+        bOut.className = 'px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4C3FA8] cursor-pointer';
+        bIn.className = 'px-3 py-1 rounded-full text-xs font-bold text-white cursor-pointer';
+      }
+    }
+
+    function openGlossary() {
+      const m = document.getElementById('glossary-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('glossary-search').value = '';
+      filterGlossary('');
+    }
+    function closeGlossary() {
+      const m = document.getElementById('glossary-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function filterGlossary(q) {
+      const term = (q || '').toLowerCase();
+      const filtered = GLOSSARY_ITEMS.filter((it) =>
+        it.sym.toLowerCase().includes(term) || it.title.toLowerCase().includes(term) || it.desc.toLowerCase().includes(term)
+      );
+      document.getElementById('glossary-list').innerHTML = filtered.length
+        ? filtered.map((it) => `
+            <div class="p-3.5 rounded-2xl bg-[#F7F8FC] border border-[#E5E9F5]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-extrabold text-[#5245B5]">${it.sym}</span>
+                <span class="text-[10.5px] font-bold text-[#7A819A]">${it.title}</span>
+              </div>
+              <p class="text-xs text-[#4B5066] mt-1.5 leading-relaxed">${it.desc}</p>
+            </div>`).join('')
+        : `<div class="col-span-2 text-center py-6 text-xs text-[#7A819A]">Istilah "${q}" tidak ditemukan.</div>`;
+    }
+
+    function toggleBeginnerMode() {
+      const on = document.getElementById('beginner-toggle').checked;
+      document.body.classList.toggle('hide-hints', !on);
+      showToast(on ? 'Mode Pemula diaktifkan' : 'Mode Pemula disembunyikan');
+    }
+
+    function setTimelineView(v) {
+      app.timelineView = v;
+      document.getElementById('timeline-container').classList.toggle('timeline-compact', v === 'compact');
+      document.getElementById('tl-btn-full').className = v === 'full'
+        ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-[#6458C8] text-white cursor-pointer'
+        : 'px-3 py-1 rounded-full text-[11px] font-bold text-[#6B7280] cursor-pointer';
+      document.getElementById('tl-btn-compact').className = v === 'compact'
+        ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-[#6458C8] text-white cursor-pointer'
+        : 'px-3 py-1 rounded-full text-[11px] font-bold text-[#6B7280] cursor-pointer';
+    }
+
+    // =========================================================================
+    // INTERACTIVE REPORT GENERATOR (UMUM, FORMAL, WHATSAPP) + MODAL ACTIONS
+    // =========================================================================
+    function makeVisualBar(ratio) {
+      const pct = Math.min(Math.max((Number.isFinite(ratio) ? ratio : 1) * 100, 0), 100);
+      const filled = Math.round(pct / 10);
+      return `[${'█'.repeat(filled)}${'░'.repeat(10 - filled)}] ${fmt(ratio * 100, 1)}%`;
+    }
+
+    function getFormattedDateTime() {
+      const now = new Date();
+      return now.toLocaleString('id-ID', {
+        day: '2-digit', month: 'long', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      }) + ' WIB';
+    }
+
+    function generateReportText(style) {
+      const rd = app.reportData[app.tab];
+      if (!rd) return '';
+      const customTitle = (app.reportTitle || '').trim();
+      const dt = getFormattedDateTime();
+      const bar = makeVisualBar(rd.ratio);
+      const marginKn = rd.pr - rd.pu;
+      const marginPct = rd.pr > 0 ? (marginKn / rd.pr) * 100 : 0;
+
+      if (style === 'umum') {
+        const lines = [];
+        lines.push('==================================================');
+        lines.push(`LAPORAN SINGKAT — ${rd.moduleName.toUpperCase()}`);
+        if (customTitle) lines.push(`Elemen  : ${customTitle}`);
+        lines.push(`Standar : SNI 9393:2025 (${rd.clause})`);
+        lines.push(`Waktu   : ${dt}`);
+        lines.push('==================================================');
+        lines.push('');
+        lines.push('1. KESIMPULAN UTAMA');
+        lines.push('--------------------------------------------------');
+        lines.push(`Status Kelayakan    : ${rd.isSafe ? 'AMAN ✅' : 'TIDAK AMAN ❌'}`);
+        lines.push(`Beban yang Bekerja  : ${fmt(rd.pu, 2)} kN`);
+        lines.push(`Kapasitas Maksimum  : ${fmt(rd.pr, 2)} kN`);
+        lines.push(`Pemakaian Kapasitas : ${bar}`);
+        if (marginKn >= 0) {
+          lines.push(`Sisa Cadangan Kuat  : +${fmt(marginKn, 2)} kN (tersisa ${fmt(marginPct, 1)}% cadangan)`);
+        } else {
+          lines.push(`Kekurangan Kuat     : ${fmt(Math.abs(marginKn), 2)} kN (melebihi kapasitas aman!)`);
+        }
+        lines.push(`Ringkasan           : ${rd.verdictReason}`);
+        lines.push('');
+        lines.push('2. RINGKASAN DATA YANG DIGUNAKAN');
+        lines.push('--------------------------------------------------');
+        rd.inputs.forEach((inp) => {
+          lines.push(`• ${inp.casualLabel.padEnd(24, ' ')}: ${inp.val}`);
+        });
+        lines.push('');
+        lines.push('3. APA SAJA YANG DICEK?');
+        lines.push('--------------------------------------------------');
+        rd.checks.forEach((c) => {
+          const mark = c.ok ? '✅ Memenuhi' : '❌ Belum Memenuhi';
+          lines.push(`${mark} — ${c.title} (${c.val})`);
+          lines.push(`   ↳ ${c.explain}`);
+        });
+        lines.push('');
+        lines.push('4. REKOMENDASI PRAKTIS');
+        lines.push('--------------------------------------------------');
+        rd.recommendations.forEach((rec) => {
+          lines.push(`• ${rec}`);
+        });
+        lines.push('');
+        lines.push('Dihitung menggunakan BajaJembatan — Kalkulator SNI 9393:2025');
+        return lines.join('\n');
+      }
+
+      if (style === 'formal') {
+        const lines = [];
+        lines.push('================================================================');
+        lines.push('      LAPORAN PERHITUNGAN STRUKTUR BAJA JEMBATAN');
+        lines.push('           STANDAR ACUAN: SNI 9393:2025');
+        lines.push('================================================================');
+        if (customTitle) lines.push(`Nama Elemen / Judul : ${customTitle}`);
+        lines.push(`Modul Perhitungan   : ${rd.moduleName}`);
+        lines.push(`Rujukan Pasal       : SNI 9393:2025 (${rd.clause})`);
+        lines.push(`Tanggal / Waktu     : ${dt}`);
+        lines.push('----------------------------------------------------------------');
+        lines.push('');
+        lines.push('I. RINGKASAN HASIL & STATUS KELAYAKAN');
+        lines.push(`   - Beban Rencana Terfaktor (Pu) : ${fmt(rd.pu, 2)} kN`);
+        lines.push(`   - Ketahanan Desain (Pr / φRn)  : ${fmt(rd.pr, 2)} kN`);
+        lines.push(`   - Rasio Kapasitas (Pu / φRn)   : ${bar}`);
+        lines.push(`   - Status Evaluasi Akhir        : ${rd.isSafe ? 'AMAN (MEMENUHI SYARAT)' : 'TIDAK AMAN (TIDAK MEMENUHI)'}`);
+        lines.push('');
+        lines.push('II. DATA INPUT & PROPERTI PENAMPANG');
+        rd.inputs.forEach((inp) => {
+          lines.push(`   ${inp.label.padEnd(28, ' ')} = ${inp.val}`);
+        });
+        lines.push('');
+        lines.push('III. RINCIAN LANGKAH PERHITUNGAN');
+        rd.steps.forEach((s) => {
+          lines.push(`   [${s.num}] ${s.title} (${s.clause})`);
+          lines.push(`        Rumus      : ${s.formulaText}`);
+          lines.push(`        Substitusi : ${s.subText}`);
+          lines.push(`        Hasil      : ${s.resLabel} = ${s.resVal}`);
+        });
+        lines.push('');
+        lines.push('IV. REKAPITULASI PENGECEKAN SYARAT SNI 9393:2025');
+        rd.checks.forEach((c) => {
+          lines.push(`   [${c.ok ? 'OK' : 'GAGAL'}] ${c.title.padEnd(26, ' ')} : ${c.val} (${c.explain})`);
+        });
+        lines.push('');
+        lines.push('V. KESIMPULAN & SARAN TEKNIS');
+        lines.push(`   Kesimpulan : ${rd.verdictReason}`);
+        rd.recommendations.forEach((rec, i) => {
+          lines.push(`   Saran ${i + 1}    : ${rec}`);
+        });
+        lines.push('================================================================');
+        return lines.join('\n');
+      }
+
+      // Style: 'wa' (Ringkas WhatsApp / Chat)
+      const lines = [];
+      lines.push(`*📊 LAPORAN ${rd.moduleName.toUpperCase()}*`);
+      if (customTitle) lines.push(`_${customTitle}_`);
+      lines.push(`_Acuan: SNI 9393:2025 (${rd.clause})_`);
+      lines.push('');
+      lines.push(`*Status:* ${rd.isSafe ? '✅ *AMAN*' : '❌ *TIDAK AMAN*'}`);
+      lines.push('```');
+      lines.push(`Beban Pu   : ${fmt(rd.pu, 2)} kN`);
+      lines.push(`Kapasitas  : ${fmt(rd.pr, 2)} kN`);
+      lines.push(`Rasio      : ${bar}`);
+      lines.push('```');
+      lines.push('*Data Utama:*');
+      rd.inputs.slice(0, 4).forEach((inp) => {
+        lines.push(`• ${inp.casualLabel}: ${inp.val}`);
+      });
+      lines.push('');
+      lines.push('*Cek Syarat:*');
+      rd.checks.forEach((c) => {
+        lines.push(`${c.ok ? '✅' : '❌'} ${c.title}: ${c.val}`);
+      });
+      lines.push('');
+      lines.push(`*Saran:* ${rd.recommendations[0] || rd.verdictReason}`);
+      return lines.join('\n');
+    }
+
+    function openReportModal() {
+      const m = document.getElementById('report-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('report-custom-title').value = app.reportTitle;
+      setReportStyle(app.reportStyle || 'umum');
+    }
+
+    function closeReportModal() {
+      const m = document.getElementById('report-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function setReportStyle(style) {
+      app.reportStyle = style;
+      ['umum', 'formal', 'wa'].forEach((st) => {
+        const btn = document.getElementById('rep-tab-' + st);
+        if (!btn) return;
+        btn.className = st === style
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#6458C8] text-white shadow-sm'
+          : 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-[#5E6478] hover:text-[#26293B]';
+      });
+      updateReportPreview();
+    }
+
+    function updateReportPreview() {
+      const txt = generateReportText(app.reportStyle);
+      document.getElementById('report-preview-text').textContent = txt;
+      const lineCount = txt ? txt.split('\n').length : 0;
+      document.getElementById('report-meta-count').textContent = `${lineCount} baris · ${txt.length} karakter`;
+    }
+
+    let copyBtnTimer = null;
+    function copyReportFromModal() {
+      const txt = generateReportText(app.reportStyle);
+      if (!txt) return;
+      const onSuccess = () => {
+        const btn = document.getElementById('btn-copy-modal');
+        btn.innerHTML = '✓ Berhasil Disalin';
+        btn.className = 'px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-md shadow-emerald-500/25 transition cursor-pointer flex items-center gap-1.5';
+        showToast('Laporan berhasil disalin ke clipboard!');
+        clearTimeout(copyBtnTimer);
+        copyBtnTimer = setTimeout(() => {
+          btn.innerHTML = '📋 Salin Laporan';
+          btn.className = 'px-5 py-2 rounded-xl bg-[#6458C8] hover:bg-[#5245B5] text-white text-xs font-extrabold shadow-md shadow-[#6458C8]/25 transition cursor-pointer flex items-center gap-1.5';
+        }, 2000);
+      };
+
+      // Use execCommand('copy') first for reliable iFrame support
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) { onSuccess(); return; }
+      } catch (e) {
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(onSuccess).catch(() => showToast('Gagal menyalin laporan.'));
+      } else {
+        showToast('Gagal menyalin laporan.');
+      }
+    }
+
+    function downloadReportTxt() {
+      const rd = app.reportData[app.tab];
+      const txt = generateReportText(app.reportStyle);
+      if (!rd || !txt) return;
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_${rd.fileSlug}_SNI9393.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`File Laporan_${rd.fileSlug}_SNI9393.txt diunduh!`);
+    }
+
+    function printReportPdf() {
+      const rd = app.reportData[app.tab];
+      if (!rd) return;
+      const customTitle = (app.reportTitle || '').trim();
+      document.getElementById('print-title').textContent = customTitle || `Laporan ${rd.moduleName}`;
+      document.getElementById('print-date').textContent = getFormattedDateTime();
+      document.getElementById('print-body').textContent = generateReportText('formal');
+      window.print();
+    }
+
+    // =========================================================================
+    // REUSABLE INPUT BUILDERS (SYNCED SLIDER + NUMBER, STEEL GRADE CARD)
+    // =========================================================================
+    function dualInputHTML({ id, label, unit, val, min, max, step, hint, mod, prop }) {
+      const sliderVal = Math.min(Math.max(val, min), max);
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="num-${id}" class="text-xs font-bold text-[#26293B]">${label}</label>
+            <div class="flex items-center gap-1.5">
+              <input id="num-${id}" type="number" step="${step}" value="${val}"
+                oninput="updateDual('${mod}','${prop}','${id}',this.value,false)"
+                class="eng-input w-24 px-2.5 py-1 rounded-xl font-mono text-xs font-bold text-right tabular-nums" />
+              <span class="text-[11px] font-mono font-semibold text-[#7A819A] w-9">${unit}</span>
+            </div>
+          </div>
+          <input id="rng-${id}" type="range" min="${min}" max="${max}" step="${step}" value="${sliderVal}"
+            oninput="updateDual('${mod}','${prop}','${id}',this.value,true)"
+            class="eng-slider w-full" />
+          ${hint ? `<p class="beginner-hint text-[11px] text-[#7A819A] leading-snug">${hint}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function updateDual(mod, prop, id, rawVal, fromRange) {
+      const v = parseFloat(rawVal);
+      if (!Number.isFinite(v)) return;
+      app[mod][prop] = v;
+      if (fromRange) {
+        const numEl = document.getElementById('num-' + id);
+        if (numEl) numEl.value = v;
+      } else {
+        const rngEl = document.getElementById('rng-' + id);
+        if (rngEl) {
+          const min = parseFloat(rngEl.min);
+          const max = parseFloat(rngEl.max);
+          rngEl.value = Math.min(Math.max(v, min), max);
+        }
+      }
+      recalc();
+    }
+
+    function steelGradeHTML(mod, titleNum) {
+      const st = app[mod];
+      const isCustom = st.grade === 'CUSTOM';
+      return `
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">${titleNum}</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Mutu Baja (Material)</h2>
+          </div>
+          <select onchange="setGrade('${mod}', this.value)" class="eng-input w-full px-3 py-2 rounded-xl text-xs font-bold">
+            ${Object.entries(STEEL_GRADES).map(([k, g]) => `
+              <option value="${k}" ${st.grade === k ? 'selected' : ''}>${g.label} — Fy ${g.fy} / Fu ${g.fu} MPa</option>
+            `).join('')}
+            <option value="CUSTOM" ${isCustom ? 'selected' : ''}>Custom (Input Fy &amp; Fu Manual)</option>
+          </select>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Fy (MPa)</label>
+              <input type="number" value="${st.Fy}" ${isCustom ? '' : 'disabled'}
+                oninput="app['${mod}'].Fy = parseFloat(this.value)||0; recalc()"
+                class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Fu (MPa)</label>
+              <input type="number" value="${st.Fu}" ${isCustom ? '' : 'disabled'}
+                oninput="app['${mod}'].Fu = parseFloat(this.value)||0; recalc()"
+                class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+            </div>
+          </div>
+          <p class="beginner-hint text-[11px] text-[#7A819A]">Pilih mutu baja sesuai gambar kerja (misal BJ 34, BJ 37, atau Grade 36). Nilai Fy &amp; Fu terisi otomatis.</p>
+        </div>
+      `;
+    }
+
+    function setGrade(mod, gradeKey) {
+      app[mod].grade = gradeKey;
+      if (STEEL_GRADES[gradeKey]) {
+        app[mod].Fy = STEEL_GRADES[gradeKey].fy;
+        app[mod].Fu = STEEL_GRADES[gradeKey].fu;
+      }
+      renderInputPanel();
+      recalc();
+    }
+
+    // =========================================================================
+    // NAVIGATION, RESET & INPUT PANEL RENDERING
+    // =========================================================================
+    function switchTab(tab) {
+      app.tab = tab;
+      const meta = {
+        tekan: { title: 'Batang Tekan Aksial', mob: 'Batang Tekan • SNI 9393:2025' },
+        tarik: { title: 'Batang & Pelat Tarik', mob: 'Batang Tarik • SNI 9393:2025' },
+        baut:  { title: 'Sambungan Baut Tumpu', mob: 'Sambungan Baut • SNI 9393:2025' },
+        las:   { title: 'Sambungan Las Sudut', mob: 'Sambungan Las • SNI 9393:2025' },
+      };
+      document.getElementById('input-panel-title').textContent = meta[tab].title;
+      document.getElementById('mobile-mod-label').textContent = meta[tab].mob;
+
+      ['tekan', 'tarik', 'baut', 'las'].forEach((t) => {
+        const btn = document.getElementById('nav-' + t);
+        if (!btn) return;
+        const icon = btn.querySelector('.nav-icon');
+        const sub = btn.querySelector('.nav-sub');
+        if (t === tab) {
+          btn.className = 'w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-2xl text-left transition cursor-pointer bg-white text-[#4C3FA8] shadow-md';
+          icon.className = 'nav-icon w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-[#ECE9FD] text-[#5245B5]';
+          sub.className = 'nav-sub block text-[10px] truncate text-[#6F7590]';
+        } else {
+          btn.className = 'w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-2xl text-left transition cursor-pointer text-white/90 hover:bg-white/15';
+          icon.className = 'nav-icon w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-white/15 text-white';
+          sub.className = 'nav-sub block text-[10px] truncate text-white/70';
+        }
+      });
+
+      closeMobileDrawer();
+      renderInputPanel();
+      recalc();
+    }
+
+    function resetActiveModule() {
+      app[app.tab] = getDefaultState(app.tab);
+      renderInputPanel();
+      recalc();
+      showToast('Input modul berhasil direset ke nilai standar.');
+    }
+
+    function renderInputPanel() {
+      const wrap = document.getElementById('input-cards-wrap');
+      if (app.tab === 'tekan') wrap.innerHTML = buildInputTekan();
+      else if (app.tab === 'tarik') wrap.innerHTML = buildInputTarik();
+      else if (app.tab === 'baut') wrap.innerHTML = buildInputBaut();
+      else wrap.innerHTML = buildInputLas();
+    }
+
+    // --- INPUT BUILDER 1: BATANG TEKAN ---
+    function buildInputTekan() {
+      const d = app.tekan;
+      const shapeBtns = [
+        { k: 'psr', label: 'Hollow PSR' },
+        { k: 'wf', label: 'Profil WF' },
+        { k: 'chs', label: 'Pipa CHS' },
+        { k: 'siku', label: 'Siku L' },
+        { k: 'manual', label: 'Manual' },
+      ];
+
+      let shapeFields = '';
+      if (d.shape === 'psr') {
+        shapeFields = `
+          <div class="flex flex-wrap gap-1.5">
+            ${PRESETS_PSR.map((p, i) => `<button type="button" onclick="applyPresetTekan('psr',${i})" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#F3F1FE] hover:bg-[#E4DFFD] text-[#5245B5] cursor-pointer">${p.name}</button>`).join('')}
+          </div>
+          ${dualInputHTML({ id: 'tk-B', label: 'Lebar Hollow (B)', unit: 'mm', val: d.B, min: 60, max: 500, step: 5, mod: 'tekan', prop: 'B' })}
+          ${dualInputHTML({ id: 'tk-H', label: 'Tinggi Hollow (H)', unit: 'mm', val: d.H, min: 60, max: 500, step: 5, mod: 'tekan', prop: 'H' })}
+          ${dualInputHTML({ id: 'tk-t', label: 'Tebal Dinding (t)', unit: 'mm', val: d.t, min: 3, max: 30, step: 0.5, mod: 'tekan', prop: 't' })}
+        `;
+      } else if (d.shape === 'wf') {
+        shapeFields = `
+          <div class="flex flex-wrap gap-1.5">
+            ${PRESETS_WF.map((p, i) => `<button type="button" onclick="applyPresetTekan('wf',${i})" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#F3F1FE] hover:bg-[#E4DFFD] text-[#5245B5] cursor-pointer">${p.name}</button>`).join('')}
+          </div>
+          ${dualInputHTML({ id: 'tk-wfH', label: 'Tinggi Profil (H)', unit: 'mm', val: d.wfH, min: 100, max: 700, step: 10, mod: 'tekan', prop: 'wfH' })}
+          ${dualInputHTML({ id: 'tk-wfBf', label: 'Lebar Sayap (Bf)', unit: 'mm', val: d.wfBf, min: 80, max: 400, step: 5, mod: 'tekan', prop: 'wfBf' })}
+          ${dualInputHTML({ id: 'tk-wfTw', label: 'Tebal Badan (tw)', unit: 'mm', val: d.wfTw, min: 4, max: 25, step: 0.5, mod: 'tekan', prop: 'wfTw' })}
+          ${dualInputHTML({ id: 'tk-wfTf', label: 'Tebal Sayap (tf)', unit: 'mm', val: d.wfTf, min: 6, max: 35, step: 0.5, mod: 'tekan', prop: 'wfTf' })}
+        `;
+      } else if (d.shape === 'chs') {
+        shapeFields = `
+          <div class="flex flex-wrap gap-1.5">
+            ${PRESETS_CHS.map((p, i) => `<button type="button" onclick="applyPresetTekan('chs',${i})" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#F3F1FE] hover:bg-[#E4DFFD] text-[#5245B5] cursor-pointer">${p.name}</button>`).join('')}
+          </div>
+          ${dualInputHTML({ id: 'tk-D', label: 'Diameter Luar (D)', unit: 'mm', val: d.D, min: 80, max: 600, step: 1, mod: 'tekan', prop: 'D' })}
+          ${dualInputHTML({ id: 'tk-chsT', label: 'Tebal Pipa (t)', unit: 'mm', val: d.chsT, min: 3, max: 25, step: 0.5, mod: 'tekan', prop: 'chsT' })}
+        `;
+      } else if (d.shape === 'siku') {
+        shapeFields = `
+          <div class="flex flex-wrap gap-1.5">
+            ${PRESETS_SIKU.map((p, i) => `<button type="button" onclick="applyPresetTekan('siku',${i})" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#F3F1FE] hover:bg-[#E4DFFD] text-[#5245B5] cursor-pointer">${p.name}</button>`).join('')}
+          </div>
+          ${dualInputHTML({ id: 'tk-L1', label: 'Kaki Siku 1 (B1)', unit: 'mm', val: d.L1, min: 50, max: 250, step: 5, mod: 'tekan', prop: 'L1' })}
+          ${dualInputHTML({ id: 'tk-L2', label: 'Kaki Siku 2 (B2)', unit: 'mm', val: d.L2, min: 50, max: 250, step: 5, mod: 'tekan', prop: 'L2' })}
+          ${dualInputHTML({ id: 'tk-Lt', label: 'Tebal Siku (t)', unit: 'mm', val: d.Lt, min: 4, max: 25, step: 1, mod: 'tekan', prop: 'Lt' })}
+        `;
+      } else {
+        shapeFields = `
+          ${dualInputHTML({ id: 'tk-mAg', label: 'Luas Bruto (Ag)', unit: 'mm²', val: d.manAg, min: 500, max: 30000, step: 50, mod: 'tekan', prop: 'manAg' })}
+          ${dualInputHTML({ id: 'tk-mR', label: 'Jari-jari Girasi (r_min)', unit: 'mm', val: d.manR, min: 15, max: 200, step: 0.5, mod: 'tekan', prop: 'manR' })}
+          ${dualInputHTML({ id: 'tk-mB', label: 'Lebar Elemen Pelat (b)', unit: 'mm', val: d.manB, min: 30, max: 400, step: 2, mod: 'tekan', prop: 'manB' })}
+          ${dualInputHTML({ id: 'tk-mT', label: 'Tebal Elemen Pelat (t)', unit: 'mm', val: d.manT, min: 3, max: 30, step: 0.5, mod: 'tekan', prop: 'manT' })}
+        `;
+      }
+
+      return `
+        <!-- Card 1: Beban & Panjang -->
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">01</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Beban &amp; Panjang Tekuk</h2>
+          </div>
+          ${dualInputHTML({ id: 'tk-Pu', label: 'Gaya Tekan Terfaktor (Pu)', unit: 'kN', val: d.Pu, min: 50, max: 3500, step: 10, mod: 'tekan', prop: 'Pu', hint: 'Beban aksial tekan rencana dari hasil analisis struktur.' })}
+          ${dualInputHTML({ id: 'tk-L', label: 'Panjang Tak-Terkekang (L)', unit: 'mm', val: d.L, min: 500, max: 12000, step: 100, mod: 'tekan', prop: 'L', hint: 'Panjang bersih batang antar titik simpul / pengekang lateral.' })}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Perletakan (Faktor K)</label>
+              <select onchange="setKPreset(this.value)" class="eng-input w-full px-2.5 py-2 rounded-xl text-xs font-bold">
+                <option value="1.0" ${d.kPreset === '1.0' ? 'selected' : ''}>Sendi–Sendi (K = 1,0)</option>
+                <option value="0.7" ${d.kPreset === '0.7' ? 'selected' : ''}>Jepit–Sendi (K = 0,7)</option>
+                <option value="0.5" ${d.kPreset === '0.5' ? 'selected' : ''}>Jepit–Jepit (K = 0,5)</option>
+                <option value="2.0" ${d.kPreset === '2.0' ? 'selected' : ''}>Jepit–Bebas (K = 2,0)</option>
+                <option value="CUSTOM" ${d.kPreset === 'CUSTOM' ? 'selected' : ''}>Custom K</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Nilai K ${d.kPreset === 'CUSTOM' ? '(Manual)' : ''}</label>
+              <input type="number" step="0.05" value="${d.K}" ${d.kPreset === 'CUSTOM' ? '' : 'disabled'}
+                oninput="app.tekan.K = parseFloat(this.value)||1; recalc()"
+                class="eng-input w-full px-2.5 py-2 rounded-xl font-mono text-xs font-bold tabular-nums" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Jenis Komponen Jembatan (Batas KL/r)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="app.tekan.lamMax=120; renderInputPanel(); recalc()" class="px-3 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${d.lamMax === 120 ? 'bg-[#6458C8] text-white border-[#6458C8]' : 'bg-[#F7F8FC] text-[#5E6478] border-[#E5E9F5]'}">Utama (≤ 120)</button>
+              <button type="button" onclick="app.tekan.lamMax=140; renderInputPanel(); recalc()" class="px-3 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${d.lamMax === 140 ? 'bg-[#6458C8] text-white border-[#6458C8]' : 'bg-[#F7F8FC] text-[#5E6478] border-[#E5E9F5]'}">Ikatan (≤ 140)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Bentuk & Dimensi Penampang -->
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">02</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Penampang &amp; Ukuran</h2>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+            ${shapeBtns.map((s) => `
+              <button type="button" onclick="app.tekan.shape='${s.k}'; renderInputPanel(); recalc()"
+                class="px-2 py-2 rounded-xl text-[11px] font-extrabold border transition cursor-pointer ${d.shape === s.k ? 'bg-[#6458C8] text-white border-[#6458C8] shadow-xs' : 'bg-[#F7F8FC] text-[#5E6478] border-[#E5E9F5] hover:bg-[#ECE9FD]'}">
+                ${s.label}
+              </button>`).join('')}
+          </div>
+          <div class="space-y-3 pt-1">${shapeFields}</div>
+        </div>
+
+        <!-- Card 3: Mutu Baja -->
+        ${steelGradeHTML('tekan', '03')}
+
+        <!-- Card 4: Opsional Batang Tersusun -->
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">04</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Batang Tersusun (§9.4.3.1)</div>
+                <div class="text-[10.5px] text-[#7A819A]">Aktifkan jika menggunakan 2 profil dihubungkan pelat kopel</div>
+              </div>
+            </div>
+            <input type="checkbox" ${d.builtup ? 'checked' : ''} onchange="app.tekan.builtup=this.checked; renderInputPanel(); recalc()" class="w-4 h-4 accent-[#6458C8] cursor-pointer" />
+          </label>
+          ${d.builtup ? `
+            <div class="pt-2 border-t border-[#E8ECF5] space-y-3">
+              ${dualInputHTML({ id: 'tk-buA', label: 'Jarak Konektor (a)', unit: 'mm', val: d.buA, min: 100, max: 2000, step: 25, mod: 'tekan', prop: 'buA' })}
+              ${dualInputHTML({ id: 'tk-buH', label: 'Jarak Pusat Komponen (h)', unit: 'mm', val: d.buH, min: 50, max: 600, step: 10, mod: 'tekan', prop: 'buH' })}
+              ${dualInputHTML({ id: 'tk-buRib', label: 'Radius Girasi Individu (r_ib)', unit: 'mm', val: d.buRib, min: 5, max: 120, step: 1, mod: 'tekan', prop: 'buRib' })}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function setKPreset(val) {
+      app.tekan.kPreset = val;
+      if (val !== 'CUSTOM') app.tekan.K = parseFloat(val);
+      renderInputPanel();
+      recalc();
+    }
+
+    function applyPresetTekan(shape, idx) {
+      if (shape === 'psr') {
+        const p = PRESETS_PSR[idx];
+        app.tekan.B = p.B; app.tekan.H = p.H; app.tekan.t = p.t;
+      } else if (shape === 'wf') {
+        const p = PRESETS_WF[idx];
+        app.tekan.wfH = p.H; app.tekan.wfBf = p.Bf; app.tekan.wfTw = p.tw; app.tekan.wfTf = p.tf;
+      } else if (shape === 'chs') {
+        const p = PRESETS_CHS[idx];
+        app.tekan.D = p.D; app.tekan.chsT = p.t;
+      } else if (shape === 'siku') {
+        const p = PRESETS_SIKU[idx];
+        app.tekan.L1 = p.B1; app.tekan.L2 = p.B2; app.tekan.Lt = p.t;
+      }
+      renderInputPanel();
+      recalc();
+      showToast('Ukuran profil standar diterapkan.');
+    }
+
+    // --- INPUT BUILDER 2: BATANG TARIK ---
+    function buildInputTarik() {
+      const d = app.tarik;
+      const shapeBtns = [
+        { k: 'pelat', label: 'Pelat Datar' },
+        { k: 'siku', label: 'Siku L' },
+        { k: 'wf', label: 'Profil WF' },
+        { k: 'manual', label: 'Manual Ag' },
+      ];
+
+      let shapeFields = '';
+      if (d.shape === 'pelat') {
+        shapeFields = `
+          <div class="flex flex-wrap gap-1.5">
+            ${PRESETS_PELAT.map((p, i) => `<button type="button" onclick="applyPresetTarik('pelat',${i})" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#F3F1FE] hover:bg-[#E4DFFD] text-[#5245B5] cursor-pointer">${p.name}</button>`).join('')}
+          </div>
+          ${dualInputHTML({ id: 'tr-b', label: 'Lebar Pelat (b)', unit: 'mm', val: d.b, min: 60, max: 600, step: 5, mod: 'tarik', prop: 'b' })}
+          ${dualInputHTML({ id: 'tr-t', label: 'Tebal Pelat (t)', unit: 'mm', val: d.t, min: 4, max: 40, step: 1, mod: 'tarik', prop: 't' })}
+        `;
+      } else if (d.shape === 'siku') {
+        shapeFields = `
+          <div class="flex flex-wrap gap-1.5">
+            ${PRESETS_SIKU.map((p, i) => `<button type="button" onclick="applyPresetTarik('siku',${i})" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#F3F1FE] hover:bg-[#E4DFFD] text-[#5245B5] cursor-pointer">${p.name}</button>`).join('')}
+          </div>
+          ${dualInputHTML({ id: 'tr-L1', label: 'Kaki Siku 1 (B1)', unit: 'mm', val: d.L1, min: 50, max: 250, step: 5, mod: 'tarik', prop: 'L1' })}
+          ${dualInputHTML({ id: 'tr-L2', label: 'Kaki Siku 2 (B2)', unit: 'mm', val: d.L2, min: 50, max: 250, step: 5, mod: 'tarik', prop: 'L2' })}
+          ${dualInputHTML({ id: 'tr-Lt', label: 'Tebal Siku (t)', unit: 'mm', val: d.Lt, min: 4, max: 25, step: 1, mod: 'tarik', prop: 'Lt' })}
+        `;
+      } else if (d.shape === 'wf') {
+        shapeFields = `
+          <div class="flex flex-wrap gap-1.5">
+            ${PRESETS_WF.map((p, i) => `<button type="button" onclick="applyPresetTarik('wf',${i})" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-[#F3F1FE] hover:bg-[#E4DFFD] text-[#5245B5] cursor-pointer">${p.name}</button>`).join('')}
+          </div>
+          ${dualInputHTML({ id: 'tr-wfH', label: 'Tinggi Profil (H)', unit: 'mm', val: d.wfH, min: 100, max: 600, step: 10, mod: 'tarik', prop: 'wfH' })}
+          ${dualInputHTML({ id: 'tr-wfBf', label: 'Lebar Sayap (Bf)', unit: 'mm', val: d.wfBf, min: 80, max: 350, step: 5, mod: 'tarik', prop: 'wfBf' })}
+          ${dualInputHTML({ id: 'tr-wfTw', label: 'Tebal Badan (tw)', unit: 'mm', val: d.wfTw, min: 4, max: 25, step: 0.5, mod: 'tarik', prop: 'wfTw' })}
+          ${dualInputHTML({ id: 'tr-wfTf', label: 'Tebal Sayap (tf)', unit: 'mm', val: d.wfTf, min: 6, max: 35, step: 0.5, mod: 'tarik', prop: 'wfTf' })}
+        `;
+      } else {
+        shapeFields = `
+          ${dualInputHTML({ id: 'tr-mAg', label: 'Luas Bruto (Ag)', unit: 'mm²', val: d.manAg, min: 400, max: 25000, step: 50, mod: 'tarik', prop: 'manAg' })}
+          ${dualInputHTML({ id: 'tr-mT', label: 'Tebal Bagian Berlubang (t)', unit: 'mm', val: d.manT, min: 4, max: 40, step: 1, mod: 'tarik', prop: 'manT' })}
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">01</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Gaya Tarik Rencana</h2>
+          </div>
+          ${dualInputHTML({ id: 'tr-Pu', label: 'Gaya Tarik Terfaktor (Pu)', unit: 'kN', val: d.Pu, min: 20, max: 3000, step: 10, mod: 'tarik', prop: 'Pu', hint: 'Gaya aksial tarik maksimum yang bekerja pada batang.' })}
+        </div>
+
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">02</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Penampang &amp; Ukuran</h2>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            ${shapeBtns.map((s) => `
+              <button type="button" onclick="app.tarik.shape='${s.k}'; renderInputPanel(); recalc()"
+                class="px-2 py-2 rounded-xl text-[11px] font-extrabold border transition cursor-pointer ${d.shape === s.k ? 'bg-[#6458C8] text-white border-[#6458C8]' : 'bg-[#F7F8FC] text-[#5E6478] border-[#E5E9F5] hover:bg-[#ECE9FD]'}">
+                ${s.label}
+              </button>`).join('')}
+          </div>
+          <div class="space-y-3 pt-1">${shapeFields}</div>
+        </div>
+
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">03</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Lubang Baut &amp; Faktor Reduksi</h2>
+          </div>
+          ${dualInputHTML({ id: 'tr-dh', label: 'Diameter Lubang (dh)', unit: 'mm', val: d.dh, min: 0, max: 40, step: 1, mod: 'tarik', prop: 'dh', hint: 'Umumnya diameter baut + 2 mm (contoh: baut M22 → dh = 24 mm).' })}
+          ${dualInputHTML({ id: 'tr-nL', label: 'Jumlah Lubang Kritis (n)', unit: 'bh', val: d.nLubang, min: 0, max: 6, step: 1, mod: 'tarik', prop: 'nLubang' })}
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Faktor Lubang (Rp)</label>
+              <input type="number" step="0.05" min="0.5" max="1.0" value="${d.Rp}"
+                oninput="app.tarik.Rp = parseFloat(this.value)||1; recalc()"
+                class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Shear Lag (U)</label>
+              <input type="number" step="0.05" min="0.5" max="1.0" value="${d.U}"
+                oninput="app.tarik.U = parseFloat(this.value)||1; recalc()"
+                class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+            </div>
+          </div>
+          <p class="beginner-hint text-[11px] text-[#7A819A]">Rp = 1,0 untuk lubang dibor penuh; U = 1,0 bila seluruh elemen pelat disambung langsung.</p>
+        </div>
+
+        ${steelGradeHTML('tarik', '04')}
+      `;
+    }
+
+    function applyPresetTarik(shape, idx) {
+      if (shape === 'pelat') {
+        const p = PRESETS_PELAT[idx];
+        app.tarik.b = p.b; app.tarik.t = p.t;
+      } else if (shape === 'siku') {
+        const p = PRESETS_SIKU[idx];
+        app.tarik.L1 = p.B1; app.tarik.L2 = p.B2; app.tarik.Lt = p.t;
+      } else if (shape === 'wf') {
+        const p = PRESETS_WF[idx];
+        app.tarik.wfH = p.H; app.tarik.wfBf = p.Bf; app.tarik.wfTw = p.tw; app.tarik.wfTf = p.tf;
+      }
+      renderInputPanel();
+      recalc();
+      showToast('Ukuran penampang standar diterapkan.');
+    }
+
+    // --- INPUT BUILDER 3: SAMBUNGAN BAUT ---
+    function buildInputBaut() {
+      const d = app.baut;
+      return `
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">01</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Mode &amp; Beban Sambungan</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="app.baut.mode='analisis'; renderInputPanel(); recalc()" class="px-3 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${d.mode === 'analisis' ? 'bg-[#6458C8] text-white border-[#6458C8]' : 'bg-[#F7F8FC] text-[#5E6478] border-[#E5E9F5]'}">Analisis Kapasitas</button>
+            <button type="button" onclick="app.baut.mode='desain'; renderInputPanel(); recalc()" class="px-3 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${d.mode === 'desain' ? 'bg-[#6458C8] text-white border-[#6458C8]' : 'bg-[#F7F8FC] text-[#5E6478] border-[#E5E9F5]'}">Desain Jumlah Baut</button>
+          </div>
+          ${dualInputHTML({ id: 'bt-Pu', label: 'Gaya Terfaktor (Pu)', unit: 'kN', val: d.Pu, min: 20, max: 2500, step: 10, mod: 'baut', prop: 'Pu' })}
+        </div>
+
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">02</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Spesifikasi Baut &amp; Pelat</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Mutu Baut (ASTM F3125)</label>
+              <select onchange="app.baut.Fub=parseFloat(this.value); recalc()" class="eng-input w-full px-2.5 py-2 rounded-xl text-xs font-bold">
+                <option value="830" ${d.Fub === 830 ? 'selected' : ''}>Grade A325 (830 MPa)</option>
+                <option value="1040" ${d.Fub === 1040 ? 'selected' : ''}>Grade A490 (1040 MPa)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Diameter Baut (d)</label>
+              <select onchange="setBoltDiameter(parseFloat(this.value))" class="eng-input w-full px-2.5 py-2 rounded-xl text-xs font-bold">
+                ${[16, 20, 22, 24, 27, 30].map((dia) => `<option value="${dia}" ${d.d === dia ? 'selected' : ''}>M${dia} (d = ${dia} mm)</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Diameter Lubang (dh)</label>
+              <input type="number" step="1" value="${d.dh}" oninput="app.baut.dh=parseFloat(this.value)||0; recalc()"
+                class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Bidang Geser (Ns)</label>
+              <select onchange="app.baut.Ns=parseInt(this.value,10); recalc()" class="eng-input w-full px-2.5 py-1.5 rounded-xl text-xs font-bold">
+                <option value="1" ${d.Ns === 1 ? 'selected' : ''}>1 — Geser Tunggal</option>
+                <option value="2" ${d.Ns === 2 ? 'selected' : ''}>2 — Geser Ganda</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Kondisi Ulir pada Bidang Geser</label>
+            <select onchange="app.baut.koef=parseFloat(this.value); recalc()" class="eng-input w-full px-2.5 py-2 rounded-xl text-xs font-bold">
+              <option value="0.56" ${d.koef === 0.56 ? 'selected' : ''}>Ulir di LUAR bidang geser (koef = 0,56)</option>
+              <option value="0.45" ${d.koef === 0.45 ? 'selected' : ''}>Ulir PADA bidang geser (koef = 0,45)</option>
+            </select>
+          </div>
+
+          ${dualInputHTML({ id: 'bt-t', label: 'Tebal Pelat Sambung (t)', unit: 'mm', val: d.t, min: 4, max: 40, step: 1, mod: 'baut', prop: 't' })}
+        </div>
+
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">03</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Tata Letak Geometri Baut</h2>
+          </div>
+          ${dualInputHTML({ id: 'bt-p', label: 'Jarak Antar Baut / Pitch (p)', unit: 'mm', val: d.p, min: 30, max: 180, step: 5, mod: 'baut', prop: 'p', hint: `Syarat SNI Tabel 19: p_min = 3d = ${3 * d.d} mm.` })}
+          ${dualInputHTML({ id: 'bt-g', label: 'Jarak Lintang / Gage (g)', unit: 'mm', val: d.g, min: 40, max: 200, step: 5, mod: 'baut', prop: 'g' })}
+          ${dualInputHTML({ id: 'bt-e', label: 'Jarak Tepi (e)', unit: 'mm', val: d.e, min: 20, max: 120, step: 2, mod: 'baut', prop: 'e', hint: `Syarat SNI Tabel 19: e_min = ${BOLT_EMIN[d.d] || 30} mm.` })}
+          ${d.mode === 'analisis' ? `
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Jumlah Baris (n_baris)</label>
+                <input type="number" min="1" max="8" value="${d.nBaris}" oninput="app.baut.nBaris=Math.max(1,parseInt(this.value,10)||1); recalc()"
+                  class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Jumlah Kolom (n_kolom)</label>
+                <input type="number" min="1" max="8" value="${d.nKolom}" oninput="app.baut.nKolom=Math.max(1,parseInt(this.value,10)||1); recalc()"
+                  class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        ${steelGradeHTML('baut', '04')}
+
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">05</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Cek Geser Blok (§13.4)</div>
+                <div class="text-[10.5px] text-[#7A819A]">Aktifkan pemeriksaan robek blok pelat</div>
+              </div>
+            </div>
+            <input type="checkbox" ${d.useBs ? 'checked' : ''} onchange="app.baut.useBs=this.checked; renderInputPanel(); recalc()" class="w-4 h-4 accent-[#6458C8] cursor-pointer" />
+          </label>
+          ${d.useBs ? `
+            <div class="pt-2 border-t border-[#E8ECF5] space-y-3">
+              ${dualInputHTML({ id: 'bt-Avg', label: 'Luas Geser Bruto (Avg)', unit: 'mm²', val: d.Avg, min: 200, max: 15000, step: 50, mod: 'baut', prop: 'Avg' })}
+              ${dualInputHTML({ id: 'bt-Avn', label: 'Luas Geser Netto (Avn)', unit: 'mm²', val: d.Avn, min: 200, max: 12000, step: 50, mod: 'baut', prop: 'Avn' })}
+              ${dualInputHTML({ id: 'bt-Atn', label: 'Luas Tarik Netto (Atn)', unit: 'mm²', val: d.Atn, min: 100, max: 8000, step: 25, mod: 'baut', prop: 'Atn' })}
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Faktor Tegangan (Ubs)</label>
+                  <select onchange="app.baut.Ubs=parseFloat(this.value); recalc()" class="eng-input w-full px-2.5 py-1.5 rounded-xl text-xs font-bold">
+                    <option value="1.0" ${d.Ubs === 1.0 ? 'selected' : ''}>1,0 (Tegangan Seragam)</option>
+                    <option value="0.5" ${d.Ubs === 0.5 ? 'selected' : ''}>0,5 (Tidak Seragam)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Faktor Lubang (Rp)</label>
+                  <input type="number" step="0.05" value="${d.Rp}" oninput="app.baut.Rp=parseFloat(this.value)||1; recalc()"
+                    class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function setBoltDiameter(dia) {
+      app.baut.d = dia;
+      app.baut.dh = dia + 2;
+      renderInputPanel();
+      recalc();
+    }
+
+    // --- INPUT BUILDER 4: SAMBUNGAN LAS ---
+    function buildInputLas() {
+      const d = app.las;
+      return `
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">01</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Mode &amp; Gaya Rencana</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="app.las.mode='analisis'; renderInputPanel(); recalc()" class="px-3 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${d.mode === 'analisis' ? 'bg-[#6458C8] text-white border-[#6458C8]' : 'bg-[#F7F8FC] text-[#5E6478] border-[#E5E9F5]'}">Analisis Kapasitas</button>
+            <button type="button" onclick="app.las.mode='desain'; renderInputPanel(); recalc()" class="px-3 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${d.mode === 'desain' ? 'bg-[#6458C8] text-white border-[#6458C8]' : 'bg-[#F7F8FC] text-[#5E6478] border-[#E5E9F5]'}">Desain Panjang Las</button>
+          </div>
+          ${dualInputHTML({ id: 'ls-Pu', label: 'Gaya Terfaktor (Pu)', unit: 'kN', val: d.Pu, min: 20, max: 2000, step: 10, mod: 'las', prop: 'Pu' })}
+        </div>
+
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">02</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Dimensi Las Sudut &amp; Elektroda</h2>
+          </div>
+          ${dualInputHTML({ id: 'ls-w', label: 'Ukuran Kaki Las (w)', unit: 'mm', val: d.w, min: 4, max: 16, step: 1, mod: 'las', prop: 'w', hint: 'Ukuran segitiga las sudut. Minimum 6 mm (T ≤ 19 mm) atau 8 mm.' })}
+          ${d.mode === 'analisis'
+            ? dualInputHTML({ id: 'ls-Le', label: 'Panjang Efektif 1 Garis (Le)', unit: 'mm', val: d.Le, min: 30, max: 500, step: 5, mod: 'las', prop: 'Le' })
+            : `<div class="p-3 rounded-xl bg-[#F3F1FE] text-[#4C3FA8] text-xs font-semibold">Mode Desain: Panjang las efektif (Le) dihitung otomatis dari Pu dan syarat minimum.</div>`
+          }
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Jumlah Garis Las (n)</label>
+              <input type="number" min="1" max="6" value="${d.nGaris}" oninput="app.las.nGaris=Math.max(1,parseInt(this.value,10)||1); recalc()"
+                class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Elektroda (F_EXX)</label>
+              <select onchange="setFexxPreset(this.value)" class="eng-input w-full px-2.5 py-1.5 rounded-xl text-xs font-bold">
+                <option value="490" ${d.fexxPreset === '490' ? 'selected' : ''}>E70xx (490 MPa)</option>
+                <option value="415" ${d.fexxPreset === '415' ? 'selected' : ''}>E60xx (415 MPa)</option>
+                <option value="550" ${d.fexxPreset === '550' ? 'selected' : ''}>E80xx (550 MPa)</option>
+                <option value="CUSTOM" ${d.fexxPreset === 'CUSTOM' ? 'selected' : ''}>Custom MPa</option>
+              </select>
+            </div>
+          </div>
+          ${d.fexxPreset === 'CUSTOM' ? dualInputHTML({ id: 'ls-Fexx', label: 'Kuat Tarik Elektroda (F_EXX)', unit: 'MPa', val: d.Fexx, min: 350, max: 700, step: 10, mod: 'las', prop: 'Fexx' }) : ''}
+        </div>
+
+        <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs space-y-3.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#ECE9FD] text-[#5245B5] font-mono text-[11px] font-extrabold flex items-center justify-center">03</span>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#3F455C]">Pelat Dasar (Base Metal)</h2>
+          </div>
+          ${dualInputHTML({ id: 'ls-T', label: 'Tebal Bagian Tertipis (T)', unit: 'mm', val: d.T, min: 4, max: 40, step: 1, mod: 'las', prop: 'T', hint: 'Menentukan ukuran kaki las minimum w_min (Tabel 23).' })}
+          ${dualInputHTML({ id: 'ls-t', label: 'Tebal Pelat Dasar Geser (t)', unit: 'mm', val: d.t, min: 4, max: 40, step: 1, mod: 'las', prop: 't' })}
+          <div>
+            <label class="block text-[11px] font-bold text-[#5E6478] mb-1">Jumlah Bidang Geser Material Dasar</label>
+            <input type="number" min="1" max="4" value="${d.nBidang}" oninput="app.las.nBidang=Math.max(1,parseInt(this.value,10)||1); recalc()"
+              class="eng-input w-full px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums" />
+          </div>
+        </div>
+
+        ${steelGradeHTML('las', '04')}
+      `;
+    }
+
+    function setFexxPreset(val) {
+      app.las.fexxPreset = val;
+      if (val !== 'CUSTOM') app.las.Fexx = parseFloat(val);
+      renderInputPanel();
+      recalc();
+    }
+
+    // =========================================================================
+    // MASTER RECALCULATION DISPATCHER
+    // =========================================================================
+    function recalc() {
+      try {
+        if (app.tab === 'tekan') calcTekan();
+        else if (app.tab === 'tarik') calcTarik();
+        else if (app.tab === 'baut') calcBaut();
+        else calcLas();
+      } catch (err) {
+        console.error('Calculation error:', err);
+      }
+    }
+
+    // =========================================================================
+    // MODULE 1 CALCULATION: BATANG TEKAN (§9.3–9.4)
+    // =========================================================================
+    function calcTekan() {
+      const d = app.tekan;
+      const Fy = safePos(d.Fy, 210);
+      let Ag = 0, Ix = 0, Iy = 0, rMin = 0, btRatio = 0, lamR = 0, shapeDesc = '', localLabel = '';
+
+      if (d.shape === 'psr') {
+        const B = safePos(d.B, 100), H = safePos(d.H, 100);
+        const t = Math.min(safePos(d.t, 4), Math.min(B, H) / 2 - 0.5);
+        const bi = B - 2 * t, hi = H - 2 * t;
+        Ag = B * H - bi * hi;
+        Ix = (B * Math.pow(H, 3) - bi * Math.pow(hi, 3)) / 12;
+        Iy = (H * Math.pow(B, 3) - hi * Math.pow(bi, 3)) / 12;
+        rMin = Math.sqrt(Math.min(Ix, Iy) / Ag);
+        const bFlat = Math.max(B, H) - 3 * t;
+        btRatio = bFlat / t;
+        lamR = 1.40 * Math.sqrt(E_STEEL / Fy);
+        shapeDesc = `Hollow PSR ${B}×${H}×${t} mm`;
+        localLabel = 'b_flat/t (Kasus 6)';
+      } else if (d.shape === 'wf') {
+        const H = safePos(d.wfH, 150), Bf = safePos(d.wfBf, 100);
+        const tw = safePos(d.wfTw, 6), tf = Math.min(safePos(d.wfTf, 8), H / 2 - 2);
+        const hw = H - 2 * tf;
+        Ag = 2 * Bf * tf + hw * tw;
+        Ix = (Bf * Math.pow(H, 3) - (Bf - tw) * Math.pow(hw, 3)) / 12;
+        Iy = (2 * tf * Math.pow(Bf, 3) + hw * Math.pow(tw, 3)) / 12;
+        rMin = Math.sqrt(Math.min(Ix, Iy) / Ag);
+        const rFlange = (Bf / (2 * tf)) / (0.56 * Math.sqrt(E_STEEL / Fy));
+        const rWeb = (hw / tw) / (1.49 * Math.sqrt(E_STEEL / Fy));
+        if (rFlange >= rWeb) {
+          btRatio = Bf / (2 * tf);
+          lamR = 0.56 * Math.sqrt(E_STEEL / Fy);
+          localLabel = 'Sayap bf/(2tf)';
+        } else {
+          btRatio = hw / tw;
+          lamR = 1.49 * Math.sqrt(E_STEEL / Fy);
+          localLabel = 'Badan h/tw';
+        }
+        shapeDesc = `WF ${H}×${Bf}×${tw}×${tf} mm`;
+      } else if (d.shape === 'chs') {
+        const D = safePos(d.D, 150);
+        const t = Math.min(safePos(d.chsT, 5), D / 2 - 1);
+        const di = D - 2 * t;
+        Ag = (Math.PI / 4) * (D * D - di * di);
+        Ix = Iy = (Math.PI / 64) * (Math.pow(D, 4) - Math.pow(di, 4));
+        rMin = Math.sqrt(Ix / Ag);
+        btRatio = D / t;
+        lamR = 0.11 * (E_STEEL / Fy);
+        shapeDesc = `Pipa CHS Ø${D}×${t} mm`;
+        localLabel = 'D/t (Kasus 9)';
+      } else if (d.shape === 'siku') {
+        const b1 = safePos(d.L1, 80), b2 = safePos(d.L2, 80);
+        const t = Math.min(safePos(d.Lt, 6), Math.min(b1, b2) / 2 - 1);
+        const A1 = b1 * t, A2 = (b2 - t) * t;
+        Ag = A1 + A2;
+        const cx = (A1 * (b1 / 2) + A2 * (t / 2)) / Ag;
+        const cy = (A1 * (t / 2) + A2 * (t + (b2 - t) / 2)) / Ag;
+        Ix = (b1 * Math.pow(t, 3)) / 12 + A1 * Math.pow(cy - t / 2, 2) +
+             (t * Math.pow(b2 - t, 3)) / 12 + A2 * Math.pow((t + (b2 - t) / 2) - cy, 2);
+        Iy = (t * Math.pow(b1, 3)) / 12 + A1 * Math.pow(b1 / 2 - cx, 2) +
+             ((b2 - t) * Math.pow(t, 3)) / 12 + A2 * Math.pow(t / 2 - cx, 2);
+        const Ixy = A1 * (b1 / 2 - cx) * (t / 2 - cy) + A2 * (t / 2 - cx) * ((t + (b2 - t) / 2) - cy);
+        const Imin = 0.5 * (Ix + Iy) - Math.sqrt(Math.pow(0.5 * (Ix - Iy), 2) + Ixy * Ixy);
+        rMin = Math.sqrt(Math.max(Imin, 1) / Ag);
+        btRatio = Math.max(b1, b2) / t;
+        lamR = 0.45 * Math.sqrt(E_STEEL / Fy);
+        shapeDesc = `Siku L ${b1}×${b2}×${t} mm`;
+        localLabel = 'b/t Siku (Kasus 3)';
+      } else {
+        Ag = safePos(d.manAg, 1000);
+        rMin = safePos(d.manR, 20);
+        Ix = Iy = Ag * rMin * rMin;
+        btRatio = safePos(d.manB, 100) / safePos(d.manT, 8);
+        lamR = 1.40 * Math.sqrt(E_STEEL / Fy);
+        shapeDesc = `Manual (Ag=${fmt(Ag,0)} mm²)`;
+        localLabel = 'b/t Elemen';
+      }
+
+      const localOk = btRatio <= lamR;
+      const KL = safePos(d.K, 1) * safePos(d.L, 1000);
+      const lam0 = KL / rMin;
+      let lamEff = lam0;
+      let buOk = true, alpha = 0, lamComp = 0;
+
+      if (d.builtup) {
+        const rib = safePos(d.buRib, 10);
+        alpha = safePos(d.buH, 100) / (2 * rib);
+        lamComp = safePos(d.buA, 300) / rib;
+        lamEff = Math.sqrt(lam0 * lam0 + 0.82 * ((alpha * alpha) / (1 + alpha * alpha)) * lamComp * lamComp);
+        buOk = lamComp <= 0.75 * lamEff;
+      }
+
+      const lamOk = lamEff <= d.lamMax;
+      const P0 = (Fy * Ag) / 1000;
+      const Pe = (Math.PI * Math.PI * E_STEEL * Ag) / (lamEff * lamEff * 1000);
+      const ratioP0Pe = P0 / Pe;
+      const isInelastic = ratioP0Pe <= 2.25;
+      const Pn = isInelastic ? Math.pow(0.658, ratioP0Pe) * P0 : 0.877 * Pe;
+      const Pr = 0.85 * Pn;
+      const util = d.Pu / safePos(Pr, 0.001);
+      const capOk = d.Pu <= Pr;
+      const isSafe = capOk && lamOk && buOk;
+
+      let verdictReason = 'Kapasitas tekan dan kelangsingan batang memenuhi syarat SNI 9393:2025.';
+      if (!capOk) verdictReason = `Gaya tekan Pu (${fmt(d.Pu,1)} kN) melebihi kapasitas desain Pr (${fmt(Pr,1)} kN).`;
+      else if (!lamOk) verdictReason = `Kelangsingan KL/r (${fmt(lamEff,1)}) melebihi batas maksimum ${d.lamMax}.`;
+      else if (!buOk) verdictReason = `Kelangsingan komponen batang tersusun a/r_ib (${fmt(lamComp,1)}) melebihi 0,75(KL/r)_m.`;
+
+      const recs = [];
+      if (!capOk) recs.push(`Perbesar ukuran/ketebalan profil atau tingkatkan mutu baja agar Pr > ${fmt(d.Pu, 1)} kN.`);
+      if (!lamOk) recs.push(`Tambahkan pengekang lateral (perkecil L) atau pilih profil dengan jari-jari girasi r_min lebih besar agar KL/r ≤ ${d.lamMax}.`);
+      if (!localOk) recs.push(`Penampang terdeteksi langsing (${localLabel} = ${fmt(btRatio,1)} > ${fmt(lamR,1)}). Pertimbangkan menebalkan pelat untuk menghindari tekuk lokal.`);
+      if (d.builtup && !buOk) recs.push(`Perapat jarak konektor/pelat kopel (a) agar rasio a/r_ib ≤ ${fmt(0.75 * lamEff, 1)}.`);
+      if (isSafe && localOk) recs.push(`Desain sudah optimal dan aman (pemakaian kapasitas ${fmt(util * 100, 1)}%).`);
+
+      const stepsReport = [
+        { num: '01', title: 'Cek Tekuk Lokal Penampang', clause: 'Tabel 15', formulaText: `${localLabel} <= lam_r`, subText: `${fmt(btRatio,2)} vs ${fmt(lamR,2)}`, resLabel: 'Status Penampang', resVal: localOk ? 'Tidak Langsing' : 'Langsing (Perlu Reduksi Q)' },
+        { num: '02', title: 'Kelangsingan Global (KL/r)', clause: d.builtup ? 'Pasal 9.4.3.1' : 'Pasal 9.3.1', formulaText: d.builtup ? '(KL/r)_m = sqrt((KL/r)_0^2 + 0.82*(a^2/(1+a^2))*(a/r_ib)^2)' : 'KL/r = (K * L) / r_min', subText: `KL = ${fmt(KL,0)} mm, r_min = ${fmt(rMin,2)} mm`, resLabel: 'KL/r efektif', resVal: `${fmt(lamEff,2)} (batas ${d.lamMax})` },
+        { num: '03', title: 'Beban Leleh (P0) & Euler (Pe)', clause: 'Pasal 9.4.1', formulaText: 'P0 = Fy * Ag ; Pe = (pi^2 * E * Ag) / (KL/r)^2', subText: `Fy=${Fy} MPa, Ag=${fmt(Ag,1)} mm², P0/Pe=${fmt(ratioP0Pe,3)}`, resLabel: 'P0 / Pe', resVal: `${fmt(P0,2)} kN / ${fmt(Pe,2)} kN` },
+        { num: '04', title: 'Ketahanan Tekan Desain (Pr)', clause: 'Pasal 9.4.1', formulaText: isInelastic ? 'Pn = 0.658^(P0/Pe) * P0 ; Pr = 0.85 * Pn' : 'Pn = 0.877 * Pe ; Pr = 0.85 * Pn', subText: `Pn = ${fmt(Pn,2)} kN (${isInelastic ? 'Inelastik' : 'Elastik'})`, resLabel: 'Pr = φc·Pn', resVal: `${fmt(Pr,2)} kN` },
+      ];
+
+      app.reportData.tekan = {
+        moduleName: 'Batang Tekan Aksial',
+        fileSlug: 'Batang_Tekan',
+        clause: '§9.3–9.4',
+        isSafe, verdictReason,
+        pu: d.Pu, pr: Pr, ratio: util,
+        inputs: [
+          { label: 'Profil / Penampang', casualLabel: 'Bentuk & Ukuran', val: shapeDesc },
+          { label: 'Mutu Baja (Fy / Fu)', casualLabel: 'Mutu Baja', val: `${d.grade} (Fy=${Fy} MPa, Fu=${d.Fu} MPa)` },
+          { label: 'Luas & Girasi (Ag / r_min)', casualLabel: 'Luas & Kekakuan', val: `Ag = ${fmt(Ag,1)} mm², r_min = ${fmt(rMin,2)} mm` },
+          { label: 'Panjang Tekuk (L & K)', casualLabel: 'Panjang & Perletakan', val: `L = ${fmt(d.L,0)} mm, K = ${fmt(d.K,2)}` },
+          { label: 'Beban Tekan (Pu)', casualLabel: 'Beban Tekan Rencana', val: `${fmt(d.Pu,2)} kN` },
+        ],
+        checks: [
+          { title: 'Kapasitas Tekan (Pu ≤ Pr)', ok: capOk, val: `${fmt(util * 100, 1)}%`, explain: `Pu = ${fmt(d.Pu,1)} kN vs Pr = ${fmt(Pr,1)} kN` },
+          { title: 'Kelangsingan (KL/r)', ok: lamOk, val: `${fmt(lamEff, 1)} / ${d.lamMax}`, explain: lamOk ? 'Masih dalam batas kekakuan jembatan' : 'Melebihi batas kelangsingan izin' },
+          { title: 'Tekuk Lokal Pelat', ok: localOk, val: `${fmt(btRatio, 1)} / ${fmt(lamR, 1)}`, explain: localOk ? 'Penampang Tidak Langsing' : 'Peringatan: Penampang Langsing' },
+        ],
+        steps: stepsReport,
+        recommendations: recs,
+      };
+
+      const steps = [
+        { title: 'Cek Tekuk Lokal Penampang', clause: 'Tabel 15', desc: 'Memeriksa apakah pelat profil cukup tebal agar tidak melendut lokal sebelum mencapai leleh.', formula: `${localLabel} ≤ λ<sub>r</sub>`, sub: `${fmt(btRatio, 2)} ${localOk ? '≤' : '>'} ${fmt(lamR, 2)}`, resLabel: 'Klasifikasi', resVal: localOk ? 'Tidak Langsing' : 'Langsing' },
+        { title: 'Hitung Kelangsingan Global (KL/r)', clause: d.builtup ? 'Pasal 9.4.3.1' : 'Pasal 9.3.1', desc: 'Mengukur kecenderungan batang menekuk berdasarkan panjang efektif dan jari-jari girasi minimum.', formula: d.builtup ? `(KL/r)<sub>m</sub> = √[(KL/r)<sub>0</sub>² + 0,82·${frac('α²', '1+α²')}·(a/r<sub>ib</sub>)²]` : `λ = ${frac('K · L', 'r<sub>min</sub>')}`, sub: `K=${fmt(d.K,2)} · L=${fmt(d.L,0)} mm · r_min=${fmt(rMin,2)} mm`, resLabel: 'KL/r Efektif', resVal: `${fmt(lamEff, 2)} (≤ ${d.lamMax})` },
+        { title: 'Beban Leleh (P0) & Tekuk Euler (Pe)', clause: 'Pasal 9.4.1', desc: 'Menentukan mode tekuk: jika P0/Pe ≤ 2,25 terjadi Tekuk Inelastik, selain itu Tekuk Elastik.', formula: `P<sub>0</sub> = F<sub>y</sub>·A<sub>g</sub> ; P<sub>e</sub> = ${frac('π² · E · A<sub>g</sub>', '(KL/r)²')}`, sub: `P0 = ${fmt(P0, 2)} kN · Pe = ${fmt(Pe, 2)} kN · P0/Pe = ${fmt(ratioP0Pe, 3)}`, resLabel: 'Mode Tekuk', resVal: isInelastic ? 'Inelastik' : 'Elastik' },
+        { title: 'Ketahanan Tekan Desain (φc = 0,85)', clause: 'Pasal 9.4.1', desc: 'Menghitung kapasitas tekan nominal Pn dan mereduksinya dengan faktor φc = 0,85.', formula: isInelastic ? `P<sub>n</sub> = 0,658<sup>(P0/Pe)</sup> · P<sub>0</sub> ; P<sub>r</sub> = 0,85 · P<sub>n</sub>` : `P<sub>n</sub> = 0,877 · P<sub>e</sub> ; P<sub>r</sub> = 0,85 · P<sub>n</sub>`, sub: `Pn = ${fmt(Pn, 2)} kN → Pr = 0,85 × ${fmt(Pn, 2)} kN`, resLabel: 'Kapasitas Pr', resVal: `${fmt(Pr, 2)} kN` },
+      ];
+
+      renderDashboard({
+        isSafe, verdictReason,
+        pu: d.Pu, pr: Pr, ratio: util,
+        heroTitle: 'Kurva Tekuk Interaktif (Pn vs KL/r)',
+        heroSub: `Titik aktif berada di zona ${isInelastic ? 'Tekuk Inelastik' : 'Tekuk Elastik'} (P0/Pe = ${fmt(ratioP0Pe, 2)})`,
+        heroClause: 'SNI §9.4.1',
+        heroSvg: svgBucklingCurve(Fy, Ag, lamEff, Pn, d.lamMax),
+        heroPills: [
+          { label: 'Beban Leleh P0', val: `${fmt(P0, 1)} kN` },
+          { label: 'Tekuk Euler Pe', val: `${fmt(Pe, 1)} kN` },
+          { label: 'Kuat Nominal Pn', val: `${fmt(Pn, 1)} kN` },
+        ],
+        svgTitle: `Skema ${shapeDesc}`,
+        svgSub: 'Proporsi penampang real-time',
+        svgBadge: `r_min = ${fmt(rMin, 1)} mm`,
+        techSvg: svgSectionTekan(d),
+        propChips: [
+          { label: 'Luas Bruto (Ag)', val: `${fmt(Ag, 0)} mm²` },
+          { label: 'Jari-jari (r_min)', val: `${fmt(rMin, 2)} mm` },
+          { label: 'Inersia Ix', val: `${fmt(Ix / 1e4, 1)} cm⁴` },
+          { label: 'Inersia Iy', val: `${fmt(Iy / 1e4, 1)} cm⁴` },
+        ],
+        checks: [
+          { title: 'Kapasitas Tekan', sub: 'Syarat Pu ≤ Pr', val: `${fmt(util * 100, 1)}%`, pct: util * 100, ok: capOk, badge: capOk ? 'Memenuhi' : 'Overload' },
+          { title: 'Kelangsingan KL/r', sub: `Batas maks ${d.lamMax}`, val: `${fmt(lamEff, 1)}`, pct: (lamEff / d.lamMax) * 100, ok: lamOk, badge: lamOk ? 'Kaku' : 'Terlalu Langsing' },
+          { title: 'Tekuk Lokal', sub: localLabel, val: `${fmt(btRatio, 1)} / ${fmt(lamR, 1)}`, pct: (btRatio / lamR) * 100, ok: localOk, badge: localOk ? 'Tidak Langsing' : 'Langsing' },
+        ],
+        steps,
+      });
+    }
+
+    // =========================================================================
+    // MODULE 2 CALCULATION: BATANG & PELAT TARIK (§8.2–8.3)
+    // =========================================================================
+    function calcTarik() {
+      const d = app.tarik;
+      const Fy = safePos(d.Fy, 248), Fu = safePos(d.Fu, 400);
+      let Ag = 0, tHole = 12, shapeDesc = '';
+
+      if (d.shape === 'pelat') {
+        const b = safePos(d.b, 100), t = safePos(d.t, 10);
+        Ag = b * t; tHole = t;
+        shapeDesc = `Pelat ${b}×${t} mm`;
+      } else if (d.shape === 'siku') {
+        const b1 = safePos(d.L1, 100), b2 = safePos(d.L2, 100), t = safePos(d.Lt, 10);
+        Ag = (b1 + b2 - t) * t; tHole = t;
+        shapeDesc = `Siku L ${b1}×${b2}×${t} mm`;
+      } else if (d.shape === 'wf') {
+        const H = safePos(d.wfH, 200), Bf = safePos(d.wfBf, 200), tw = safePos(d.wfTw, 8), tf = safePos(d.wfTf, 12);
+        Ag = 2 * Bf * tf + (H - 2 * tf) * tw; tHole = tf;
+        shapeDesc = `WF ${H}×${Bf}×${tw}×${tf} mm`;
+      } else {
+        Ag = safePos(d.manAg, 2000); tHole = safePos(d.manT, 10);
+        shapeDesc = `Manual (Ag=${fmt(Ag,0)} mm²)`;
+      }
+
+      const holeArea = Math.max(0, d.nLubang) * Math.max(0, d.dh) * tHole;
+      const An = Ag - holeArea;
+      const anOk = An > 0;
+      const Pry = (0.90 * Fy * Ag) / 1000;
+      const Pru = anOk ? (0.75 * Fu * An * d.Rp * d.U) / 1000 : 0;
+      const Pr = Math.min(Pry, Pru);
+      const govMode = Pry <= Pru ? 'Leleh Penampang Bruto' : 'Fraktur Penampang Netto';
+      const util = d.Pu / safePos(Pr, 0.001);
+      const capOk = d.Pu <= Pr && anOk;
+      const isSafe = capOk;
+
+      let verdictReason = `Aman terhadap leleh & fraktur; pengendali adalah ${govMode}.`;
+      if (!anOk) verdictReason = 'Luas netto penampang (An) ≤ 0! Diameter atau jumlah lubang terlalu besar untuk ukuran profil.';
+      else if (!capOk) verdictReason = `Gaya tarik Pu (${fmt(d.Pu,1)} kN) melebihi kapasitas pengendali Pr (${fmt(Pr,1)} kN).`;
+
+      const recs = [];
+      if (!anOk) recs.push('Kurangi jumlah lubang pada satu potongan melintang atau perbesar lebar penampang.');
+      else if (!capOk) recs.push(`Perbesar tebal/lebar profil atau naikkan mutu baja agar kapasitas tarik Pr > ${fmt(d.Pu, 1)} kN.`);
+      else recs.push(`Batang tarik aman (${fmt(util * 100, 1)}% kapasitas terpakai) dengan mode pengendali ${govMode} (daktail bila leleh bruto).`);
+
+      app.reportData.tarik = {
+        moduleName: 'Batang & Pelat Tarik',
+        fileSlug: 'Batang_Tarik',
+        clause: '§8.2–8.3',
+        isSafe, verdictReason,
+        pu: d.Pu, pr: Pr, ratio: util,
+        inputs: [
+          { label: 'Profil / Penampang', casualLabel: 'Bentuk & Ukuran', val: shapeDesc },
+          { label: 'Mutu Baja (Fy / Fu)', casualLabel: 'Mutu Baja', val: `${d.grade} (Fy=${Fy} MPa, Fu=${Fu} MPa)` },
+          { label: 'Lubang Baut (n × dh)', casualLabel: 'Lubang Baut', val: `${d.nLubang} lubang × Ø${d.dh} mm (t=${tHole} mm)` },
+          { label: 'Faktor Rp & Shear Lag U', casualLabel: 'Faktor Rp & U', val: `Rp = ${fmt(d.Rp,2)}, U = ${fmt(d.U,2)}` },
+          { label: 'Gaya Tarik Rencana (Pu)', casualLabel: 'Gaya Tarik Rencana', val: `${fmt(d.Pu,2)} kN` },
+        ],
+        checks: [
+          { title: 'Leleh Bruto (φy=0,90)', ok: d.Pu <= Pry, val: `${fmt(Pry, 1)} kN`, explain: `Pu = ${fmt(d.Pu,1)} kN vs Pry = ${fmt(Pry,1)} kN` },
+          { title: 'Fraktur Netto (φu=0,75)', ok: d.Pu <= Pru && anOk, val: `${fmt(Pru, 1)} kN`, explain: `Pu = ${fmt(d.Pu,1)} kN vs Pru = ${fmt(Pru,1)} kN` },
+          { title: 'Validitas Luas Netto (An)', ok: anOk, val: `${fmt(An, 0)} mm²`, explain: anOk ? `Sisa luas ${fmt((An/Ag)*100,1)}% dari Ag` : 'Luas netto tidak valid (≤ 0)' },
+        ],
+        steps: [
+          { num: '01', title: 'Luas Bruto (Ag) & Luas Netto (An)', clause: 'Pasal 8.2.2', formulaText: 'An = Ag - (n * dh * t)', subText: `Ag=${fmt(Ag,1)} mm², lubang=${fmt(holeArea,1)} mm²`, resLabel: 'An', resVal: `${fmt(An,1)} mm²` },
+          { num: '02', title: 'Tahanan Leleh Bruto (Pry)', clause: 'Pasal 8.2.1', formulaText: 'Pry = 0.90 * Fy * Ag', subText: `0.90 × ${Fy} × ${fmt(Ag,1)} / 1000`, resLabel: 'Pry', resVal: `${fmt(Pry,2)} kN` },
+          { num: '03', title: 'Tahanan Fraktur Netto (Pru)', clause: 'Pasal 8.2.1', formulaText: 'Pru = 0.75 * Fu * An * Rp * U', subText: `0.75 × ${Fu} × ${fmt(An,1)} × ${d.Rp} × ${d.U} / 1000`, resLabel: 'Pru', resVal: `${fmt(Pru,2)} kN` },
+          { num: '04', title: 'Ketahanan Pengendali (Pr)', clause: 'Pasal 8.2.1', formulaText: 'Pr = min(Pry, Pru)', subText: `min(${fmt(Pry,2)}, ${fmt(Pru,2)})`, resLabel: 'Pr', resVal: `${fmt(Pr,2)} kN` },
+        ],
+        recommendations: recs,
+      };
+
+      const steps = [
+        { title: 'Hitung Luas Bruto (Ag) & Netto (An)', clause: 'Pasal 8.2.2', desc: 'Luas netto adalah luas penampang penuh dikurangi potongan lubang baut pada garis kritis.', formula: `A<sub>n</sub> = A<sub>g</sub> − n · d<sub>h</sub> · t`, sub: `${fmt(Ag,1)} − (${d.nLubang} × ${d.dh} × ${tHole})`, resLabel: 'Luas Netto An', resVal: `${fmt(An,1)} mm²` },
+        { title: 'Cek Leleh Penampang Bruto (φy = 0,90)', clause: 'Pasal 8.2.1', desc: 'Memastikan batang tidak mengalami perpanjangan permanen (leleh) sepanjang bentangnya.', formula: `P<sub>r,y</sub> = 0,90 · F<sub>y</sub> · A<sub>g</sub>`, sub: `0,90 × ${Fy} MPa × ${fmt(Ag,1)} mm²`, resLabel: 'Kuat Leleh Pry', resVal: `${fmt(Pry,2)} kN` },
+        { title: 'Cek Fraktur Penampang Netto (φu = 0,75)', clause: 'Pasal 8.2.1', desc: 'Memastikan batang tidak putus mendadak pada bagian yang berlubang baut.', formula: `P<sub>r,u</sub> = 0,75 · F<sub>u</sub> · A<sub>n</sub> · R<sub>p</sub> · U`, sub: `0,75 × ${Fu} × ${fmt(An,1)} × ${fmt(d.Rp,2)} × ${fmt(d.U,2)}`, resLabel: 'Kuat Fraktur Pru', resVal: `${fmt(Pru,2)} kN` },
+        { title: 'Tentukan Kapasitas Pengendali (Pr)', clause: 'Pasal 8.2.1', desc: 'Kapasitas desain diambil dari nilai terkecil antara leleh bruto dan fraktur netto.', formula: `P<sub>r</sub> = min(P<sub>r,y</sub> ; P<sub>r,u</sub>)`, sub: `Pengendali: ${govMode}`, resLabel: 'Kapasitas Pr', resVal: `${fmt(Pr,2)} kN` },
+      ];
+
+      renderDashboard({
+        isSafe, verdictReason,
+        pu: d.Pu, pr: Pr, ratio: util,
+        heroTitle: 'Perbandingan Kapasitas Tarik (kN)',
+        heroSub: `Pengendali desain: ${govMode}`,
+        heroClause: 'SNI §8.2',
+        heroSvg: svgCompareBars([
+          { label: 'Beban Pu', val: d.Pu, color: '#FF6B8E' },
+          { label: 'Leleh Pry', val: Pry, color: '#34D399' },
+          { label: 'Fraktur Pru', val: Pru, color: '#A5B4FC' },
+        ]),
+        heroPills: [
+          { label: 'Leleh Bruto Pry', val: `${fmt(Pry, 1)} kN` },
+          { label: 'Fraktur Netto Pru', val: `${fmt(Pru, 1)} kN` },
+          { label: 'Pengendali Pr', val: `${fmt(Pr, 1)} kN` },
+        ],
+        svgTitle: `Skema ${shapeDesc}`,
+        svgSub: `${d.nLubang} lubang baut Ø${d.dh} mm pada potongan kritis`,
+        svgBadge: `An/Ag = ${fmt(Ag > 0 ? (An / Ag) * 100 : 0, 0)}%`,
+        techSvg: svgSectionTarik(d, An),
+        propChips: [
+          { label: 'Luas Bruto (Ag)', val: `${fmt(Ag, 0)} mm²` },
+          { label: 'Luas Netto (An)', val: `${fmt(An, 0)} mm²` },
+          { label: 'Faktor Rp', val: fmt(d.Rp, 2) },
+          { label: 'Shear Lag U', val: fmt(d.U, 2) },
+        ],
+        checks: [
+          { title: 'Leleh Bruto', sub: 'φy = 0,90', val: `${fmt(Pry, 1)} kN`, pct: (d.Pu / safePos(Pry)) * 100, ok: d.Pu <= Pry, badge: d.Pu <= Pry ? 'Aman' : 'Melebihi' },
+          { title: 'Fraktur Netto', sub: 'φu = 0,75', val: `${fmt(Pru, 1)} kN`, pct: anOk ? (d.Pu / safePos(Pru)) * 100 : 100, ok: d.Pu <= Pru && anOk, badge: (d.Pu <= Pru && anOk) ? 'Aman' : 'Melebihi' },
+          { title: 'Rasio Luas Netto', sub: 'An terhadap Ag', val: `${fmt(Ag > 0 ? (An / Ag) * 100 : 0, 1)}%`, pct: Ag > 0 ? Math.max(0, (An / Ag) * 100) : 0, ok: anOk, badge: anOk ? 'Valid' : 'An ≤ 0' },
+        ],
+        steps,
+      });
+    }
+
+    // =========================================================================
+    // MODULE 3 CALCULATION: SAMBUNGAN BAUT & GESER BLOK (§13.2 & §13.4)
+    // =========================================================================
+    function calcBaut() {
+      const d = app.baut;
+      const dia = safePos(d.d, 22);
+      const t = safePos(d.t, 12);
+      const Fy = safePos(d.Fy, 248), Fu = safePos(d.Fu, 400);
+      const pMin = 3 * dia;
+      const eMin = BOLT_EMIN[dia] || Math.ceil(1.3 * dia);
+      const Lc = Math.max(0, d.e - d.dh / 2);
+      const pOk = d.p >= pMin;
+      const eOk = d.e >= eMin;
+      const geomOk = pOk && eOk;
+
+      const Ab = (Math.PI * dia * dia) / 4;
+      const RnGeser = (d.koef * Ab * d.Fub * d.Ns) / 1000;
+      const RnTumpu = (Lc >= 2 * dia ? 2.4 * dia * t * Fu : 1.2 * Lc * t * Fu) / 1000;
+      const RnEff = Math.min(RnGeser, RnTumpu);
+      const Rr1 = 0.80 * RnEff;
+      const gov = RnGeser <= RnTumpu ? 'Geser Baut' : 'Tumpu Pelat';
+
+      const nReq = Math.max(1, Math.ceil(d.Pu / safePos(Rr1, 0.001)));
+      const nTotal = d.mode === 'desain' ? nReq : Math.max(1, d.nBaris * d.nKolom);
+      const RrTotal = nTotal * Rr1;
+
+      let RrBs = Infinity;
+      let bsOk = true;
+      if (d.useBs) {
+        const bs1 = (0.80 * d.Rp * (0.58 * Fu * d.Avn + d.Ubs * Fu * d.Atn)) / 1000;
+        const bs2 = (0.80 * d.Rp * (0.58 * Fy * d.Avg + d.Ubs * Fu * d.Atn)) / 1000;
+        RrBs = Math.min(bs1, bs2);
+        bsOk = d.Pu <= RrBs;
+      }
+
+      const PrGov = d.useBs ? Math.min(RrTotal, RrBs) : RrTotal;
+      const util = d.Pu / safePos(PrGov, 0.001);
+      const capOk = d.Pu <= PrGov;
+      const isSafe = capOk && geomOk && bsOk;
+
+      let verdictTextBaut = d.mode === 'desain'
+        ? `Desain membutuhkan minimum ${nReq} baut M${dia} (kapasitas ${fmt(RrTotal, 1)} kN).`
+        : `Sambungan ${nTotal} baut M${dia} aman dengan rasio kapasitas ${fmt(util * 100, 1)}%.`;
+      if (!geomOk) verdictTextBaut = `Geometri jarak baut belum memenuhi syarat Tabel 19 (p ≥ ${pMin} mm, e ≥ ${eMin} mm).`;
+      else if (!bsOk) verdictTextBaut = `Kapasitas Geser Blok Rr,bs (${fmt(RrBs, 1)} kN) lebih kecil dari beban Pu (${fmt(d.Pu, 1)} kN).`;
+      else if (!capOk) verdictTextBaut = `Kapasitas ${nTotal} baut (${fmt(RrTotal, 1)} kN) tidak cukup; dibutuhkan minimal ${nReq} baut.`;
+
+      const bautRecs = [];
+      if (!pOk) bautRecs.push(`Perbesar jarak pitch (p) menjadi minimal ${pMin} mm.`);
+      if (!eOk) bautRecs.push(`Perbesar jarak tepi (e) menjadi minimal ${eMin} mm.`);
+      if (!capOk) bautRecs.push(`Tambahkan jumlah baut menjadi minimal ${nReq} buah, atau perbesar diameter/mutu baut.`);
+      if (d.useBs && !bsOk) bautRecs.push(`Pertebal pelat sambung atau perpanjang jarak baut agar kapasitas geser blok > ${fmt(d.Pu, 1)} kN.`);
+      if (isSafe) bautRecs.push(`Sambungan baut memenuhi seluruh ketentuan SNI 9393:2025 (pengendali 1 baut: ${gov}).`);
+
+      const bautStepsReport = [
+        { num: '01', title: 'Cek Geometri Jarak Baut (Tabel 19)', clause: 'Tabel 19', formulaText: 'p >= 3d ; e >= e_min ; Lc = e - dh/2', subText: `p=${d.p} (min ${pMin}), e=${d.e} (min ${eMin}), Lc=${fmt(Lc,1)} mm`, resLabel: 'Status Geometri', resVal: geomOk ? 'Memenuhi' : 'Belum Memenuhi' },
+        { num: '02', title: 'Kuat Geser & Tumpu 1 Baut', clause: 'Pasal 13.2.9', formulaText: 'Rr1 = 0.80 * min(Rn_geser, Rn_tumpu)', subText: `Rn_geser=${fmt(RnGeser,2)} kN, Rn_tumpu=${fmt(RnTumpu,2)} kN`, resLabel: 'Rr,1 baut', resVal: `${fmt(Rr1,2)} kN (${gov})` },
+        { num: '03', title: 'Kebutuhan & Kapasitas Total Baut', clause: 'Pasal 13.2', formulaText: 'n_req = ceil(Pu / Rr1) ; Rr_total = n * Rr1', subText: `n_req=${nReq} bh, dipakai=${nTotal} bh`, resLabel: 'Rr,total', resVal: `${fmt(RrTotal,2)} kN` },
+      ];
+      if (d.useBs) {
+        bautStepsReport.push({ num: '04', title: 'Cek Geser Blok (Block Shear)', clause: 'Pasal 13.4', formulaText: 'Rr,bs = min[0.80*Rp*(0.58FuAvn+UbsFuAtn), 0.80*Rp*(0.58FyAvg+UbsFuAtn)]', subText: `Avg=${d.Avg}, Avn=${d.Avn}, Atn=${d.Atn} mm²`, resLabel: 'Rr,bs', resVal: `${fmt(RrBs,2)} kN` });
+      }
+
+      app.reportData.baut = {
+        moduleName: 'Sambungan Baut Tipe-Tumpu',
+        fileSlug: 'Sambungan_Baut',
+        clause: '§13.2 & §13.4',
+        isSafe, verdictReason: verdictTextBaut,
+        pu: d.Pu, pr: PrGov, ratio: util,
+        inputs: [
+          { label: 'Baut & Mutu', casualLabel: 'Jenis & Diameter Baut', val: `${d.Fub === 830 ? 'A325' : 'A490'} M${dia} (dh=${d.dh} mm, Ns=${d.Ns})` },
+          { label: 'Pelat & Mutu Baja', casualLabel: 'Pelat Sambung', val: `t = ${t} mm, ${d.grade} (Fy=${Fy}, Fu=${Fu} MPa)` },
+          { label: 'Geometri (p / g / e)', casualLabel: 'Tata Letak Baut', val: `p=${d.p} mm, g=${d.g} mm, e=${d.e} mm (${nTotal} baut)` },
+          { label: 'Gaya Terfaktor (Pu)', casualLabel: 'Beban Sambungan', val: `${fmt(d.Pu,2)} kN (min butuh ${nReq} baut)` },
+        ],
+        checks: [
+          { title: 'Kapasitas Grup Baut', ok: d.Pu <= RrTotal, val: `${fmt(RrTotal, 1)} kN`, explain: `${nTotal} baut × ${fmt(Rr1, 1)} kN/baut (min ${nReq} baut)` },
+          { title: 'Syarat Jarak (Tabel 19)', ok: geomOk, val: `p=${d.p} / e=${d.e}`, explain: `p ≥ ${pMin} mm & e ≥ ${eMin} mm` },
+          { title: d.useBs ? 'Geser Blok (Block Shear)' : 'Pengendali 1 Baut', ok: d.useBs ? bsOk : true, val: d.useBs ? `${fmt(RrBs, 1)} kN` : `${fmt(Rr1, 1)} kN`, explain: d.useBs ? `Pu vs Rr,bs = ${fmt(RrBs,1)} kN` : `Dikendalikan oleh ${gov}` },
+        ],
+        steps: bautStepsReport,
+        recommendations: bautRecs,
+      };
+
+      const steps = [
+        { title: 'Cek Geometri Jarak Baut & Tepi', clause: 'Tabel 19', desc: 'Memastikan jarak antar baut (p) dan jarak tepi (e) memenuhi syarat agar pelat tidak mudah sobek.', formula: `p ≥ 3d ; e ≥ e<sub>min</sub> ; L<sub>c</sub> = e − ${frac('d<sub>h</sub>', '2')}`, sub: `p=${d.p} (≥${pMin}) · e=${d.e} (≥${eMin}) · Lc=${fmt(Lc,1)} mm`, resLabel: 'Jarak Bersih Lc', resVal: `${fmt(Lc,1)} mm` },
+        { title: 'Kuat Geser & Tumpu 1 Baut (φ = 0,80)', clause: 'Pasal 13.2.9', desc: 'Kapasitas 1 baut diambil dari nilai terkecil antara kuat geser batang baut dan kuat tumpu dinding lubang pelat.', formula: `R<sub>r,1</sub> = 0,80 · min(R<sub>n,geser</sub> ; R<sub>n,tumpu</sub>)`, sub: `Rn,geser=${fmt(RnGeser,2)} kN · Rn,tumpu=${fmt(RnTumpu,2)} kN (${gov})`, resLabel: 'Kuat 1 Baut', resVal: `${fmt(Rr1,2)} kN` },
+        { title: 'Kebutuhan & Kapasitas Total Grup Baut', clause: 'Pasal 13.2', desc: 'Menentukan jumlah minimum baut yang dibutuhkan dan total kapasitas grup baut terpasang.', formula: `n<sub>req</sub> = ⌈${frac('P<sub>u</sub>', 'R<sub>r,1</sub>')}⌉ ; R<sub>r,total</sub> = n<sub>total</sub> · R<sub>r,1</sub>`, sub: `n_req=${nReq} baut · Dipakai=${nTotal} × ${fmt(Rr1,2)} kN`, resLabel: 'Kapasitas Total', resVal: `${fmt(RrTotal,2)} kN` },
+      ];
+      if (d.useBs) {
+        steps.push({ title: 'Cek Geser Blok (Block Shear)', clause: 'Pasal 13.4', desc: 'Memeriksa potensi sobeknya satu blok pelat di sekitar grup baut akibat kombinasi geser dan tarik.', formula: `R<sub>r,bs</sub> = 0,80·R<sub>p</sub>·min(0,58F<sub>u</sub>A<sub>vn</sub> ; 0,58F<sub>y</sub>A<sub>vg</sub>) + 0,80·R<sub>p</sub>U<sub>bs</sub>F<sub>u</sub>A<sub>tn</sub>`, sub: `Avg=${d.Avg} · Avn=${d.Avn} · Atn=${d.Atn} mm²`, resLabel: 'Geser Blok Rr,bs', resVal: `${fmt(RrBs,2)} kN` });
+      }
+
+      const barItems = [
+        { label: 'Beban Pu', val: d.Pu, color: '#FF6B8E' },
+        { label: `Grup (${nTotal}bh)`, val: RrTotal, color: '#34D399' },
+      ];
+      if (d.useBs) barItems.push({ label: 'Geser Blok', val: RrBs, color: '#FBBF24' });
+      else barItems.push({ label: '1 Baut Rr1', val: Rr1, color: '#A5B4FC' });
+
+      renderDashboard({
+        isSafe, verdictReason: verdictTextBaut,
+        pu: d.Pu, pr: PrGov, ratio: util,
+        heroTitle: 'Analisis Kapasitas Sambungan Baut (kN)',
+        heroSub: `Kebutuhan minimum: ${nReq} baut • Pengendali 1 baut: ${gov}`,
+        heroClause: 'SNI §13.2',
+        heroSvg: svgCompareBars(barItems),
+        heroPills: [
+          { label: 'Kuat 1 Baut Rr1', val: `${fmt(Rr1, 1)} kN` },
+          { label: 'Butuh Min n_req', val: `${nReq} baut` },
+          { label: 'Total Kapasitas', val: `${fmt(PrGov, 1)} kN` },
+        ],
+        svgTitle: 'Skema Tata Letak Baut',
+        svgSub: `${d.mode === 'desain' ? nReq + ' baut (Desain)' : d.nBaris + ' baris × ' + d.nKolom + ' kolom'} • M${dia}`,
+        svgBadge: `Lc = ${fmt(Lc, 1)} mm`,
+        techSvg: svgBoltGrid(d, nTotal),
+        propChips: [
+          { label: 'Geser 1 Baut (Rn)', val: `${fmt(RnGeser, 1)} kN` },
+          { label: 'Tumpu 1 Baut (Rn)', val: `${fmt(RnTumpu, 1)} kN` },
+          { label: 'Pitch Min (3d)', val: `${pMin} mm` },
+          { label: 'Tepi Min (e_min)', val: `${eMin} mm` },
+        ],
+        checks: [
+          { title: 'Kapasitas Grup Baut', sub: `${nTotal} baut terpasang`, val: `${fmt(util * 100, 1)}%`, pct: util * 100, ok: capOk, badge: capOk ? 'Aman' : `Butuh ${nReq} bh` },
+          { title: 'Geometri Jarak', sub: `p≥${pMin} · e≥${eMin} mm`, val: geomOk ? 'OK' : 'Kurang', pct: geomOk ? 100 : 40, ok: geomOk, badge: geomOk ? 'Memenuhi' : 'Perbesar p/e' },
+          { title: d.useBs ? 'Geser Blok' : 'Kuat 1 Baut', sub: d.useBs ? 'Pasal 13.4' : gov, val: d.useBs ? `${fmt(RrBs, 1)} kN` : `${fmt(Rr1, 1)} kN`, pct: d.useBs ? (d.Pu / safePos(RrBs)) * 100 : (Rr1 / safePos(0.8 * Math.max(RnGeser, RnTumpu))) * 100, ok: d.useBs ? bsOk : true, badge: d.useBs ? (bsOk ? 'Aman' : 'Sobek') : gov },
+        ],
+        steps,
+      });
+    }
+
+    // =========================================================================
+    // MODULE 4 CALCULATION: SAMBUNGAN LAS SUDUT / FILLET (§13.3 & §13.5.3)
+    // =========================================================================
+    function calcLas() {
+      const d = app.las;
+      const w = safePos(d.w, 6);
+      const nGaris = Math.max(1, d.nGaris);
+      const nBidang = Math.max(1, d.nBidang);
+      const Fexx = safePos(d.Fexx, 490);
+      const Fy = safePos(d.Fy, 248), Fu = safePos(d.Fu, 400);
+      const T = safePos(d.T, 10), t = safePos(d.t, 10);
+
+      const wMin = T <= 19 ? 6 : 8;
+      const LeMin = Math.max(4 * w, 38);
+      const endReturn = 2 * w;
+      const wOk = w >= wMin;
+
+      const te = 0.707 * w;
+      const rLas = 0.80 * (0.60 * Fexx * te); // N/mm per 1 line
+      const rGrup = nGaris * rLas;            // N/mm total
+      const LeReq = (d.Pu * 1000) / safePos(rGrup, 0.001);
+      const LeUse = d.mode === 'desain' ? Math.max(Math.ceil(LeReq), LeMin) : safePos(d.Le, 50);
+      const LeOk = LeUse >= LeMin;
+
+      const Awe = nGaris * LeUse * te;
+      const Rrw = (0.80 * (0.60 * Fexx * Awe)) / 1000;
+
+      const Avg = nBidang * LeUse * t;
+      const Avn = Avg;
+      const Rry = (0.90 * (0.58 * Fy * Avg)) / 1000;
+      const Rru = (0.80 * (0.58 * 1.0 * Fu * Avn)) / 1000;
+      const Rrb = Math.min(Rry, Rru);
+
+      const RrGov = Math.min(Rrw, Rrb);
+      const gov = Rrw <= Rrb ? 'Logam Las' : 'Material Dasar (Base Metal)';
+      const util = d.Pu / safePos(RrGov, 0.001);
+      const capOk = d.Pu <= RrGov;
+      const isSafe = capOk && wOk && LeOk;
+
+      let verdictTextLas = d.mode === 'desain'
+        ? `Panjang efektif las pakai Le = ${fmt(LeUse, 0)} mm per garis (${nGaris} garis) memenuhi syarat aman.`
+        : `Sambungan las sudut aman (pengendali: ${gov}, rasio ${fmt(util * 100, 1)}%).`;
+      if (!wOk) verdictTextLas = `Ukuran kaki las w (${w} mm) lebih kecil dari batas minimum Tabel 23 (w_min = ${wMin} mm).`;
+      else if (!LeOk) verdictTextLas = `Panjang las Le (${LeUse} mm) kurang dari panjang minimum (${LeMin} mm).`;
+      else if (!capOk) verdictTextLas = `Gaya rencana Pu (${fmt(d.Pu, 1)} kN) melebihi kapasitas pengendali ${gov} (${fmt(RrGov, 1)} kN).`;
+
+      const lasRecs = [];
+      if (!wOk) lasRecs.push(`Perbesar ukuran kaki las (w) menjadi minimal ${wMin} mm untuk pelat tertipis T = ${T} mm.`);
+      if (!LeOk) lasRecs.push(`Perpanjang setiap garis las (Le) menjadi minimal ${LeMin} mm.`);
+      if (!capOk) lasRecs.push(`Perpanjang las menjadi minimal ${Math.ceil(LeReq)} mm per garis atau perbesar kaki las w.`);
+      if (isSafe) lasRecs.push(`Sambungan las sudut aman. Terapkan end-return minimal 2w = ${endReturn} mm di ujung las.`);
+
+      app.reportData.las = {
+        moduleName: 'Sambungan Las Sudut (Fillet)',
+        fileSlug: 'Sambungan_Las',
+        clause: '§13.3 & §13.5.3',
+        isSafe, verdictReason: verdictTextLas,
+        pu: d.Pu, pr: RrGov, ratio: util,
+        inputs: [
+          { label: 'Ukuran & Panjang Las', casualLabel: 'Dimensi Las', val: `w = ${w} mm (te=${fmt(te,2)} mm), ${nGaris} garis × Le = ${fmt(LeUse,0)} mm` },
+          { label: 'Elektroda (F_EXX)', casualLabel: 'Kuat Elektroda', val: `F_EXX = ${Fexx} MPa` },
+          { label: 'Pelat Dasar (Base Metal)', casualLabel: 'Pelat Dasar', val: `T=${T} mm, t=${t} mm (${nBidang} bidang), ${d.grade} (Fy=${Fy}, Fu=${Fu})` },
+          { label: 'Gaya Terfaktor (Pu)', casualLabel: 'Beban Sambungan', val: `${fmt(d.Pu,2)} kN` },
+        ],
+        checks: [
+          { title: 'Kapasitas Logam Las (Rrw)', ok: d.Pu <= Rrw, val: `${fmt(Rrw, 1)} kN`, explain: `Awe = ${fmt(Awe, 0)} mm², r_grup = ${fmt(rGrup, 0)} N/mm` },
+          { title: 'Material Dasar (Rrb)', ok: d.Pu <= Rrb, val: `${fmt(Rrb, 1)} kN`, explain: `Leleh ${fmt(Rry,1)} kN vs Fraktur ${fmt(Rru,1)} kN` },
+          { title: 'Syarat Minimum w & Le', ok: wOk && LeOk, val: `w≥${wMin} · Le≥${LeMin}`, explain: `Rekomendasi end-return = ${endReturn} mm` },
+        ],
+        steps: [
+          { num: '01', title: 'Cek Ukuran & Panjang Minimum Las', clause: 'Tabel 23 & §13.3.5', formulaText: 'w_min (6 atau 8 mm) ; Le_min = max(4w, 38 mm)', subText: `T=${T} mm -> w_min=${wMin} mm, Le_min=${LeMin} mm`, resLabel: 'Status Minimum', resVal: (wOk && LeOk) ? 'Memenuhi' : 'Belum Memenuhi' },
+          { num: '02', title: 'Tenggorok Efektif & Kapasitas Logam Las', clause: 'Pasal 13.3.2', formulaText: 'te = 0.707*w ; Rrw = 0.80 * 0.60 * F_EXX * (n * Le * te)', subText: `te=${fmt(te,3)} mm, Awe=${fmt(Awe,1)} mm²`, resLabel: 'Rrw', resVal: `${fmt(Rrw,2)} kN` },
+          { num: '03', title: 'Kapasitas Geser Material Dasar', clause: 'Pasal 13.5.3', formulaText: 'Rrb = min(0.90*0.58*Fy*Avg ; 0.80*0.58*Fu*Avn)', subText: `Rry=${fmt(Rry,2)} kN, Rru=${fmt(Rru,2)} kN`, resLabel: 'Rrb', resVal: `${fmt(Rrb,2)} kN` },
+          { num: '04', title: 'Ketahanan Pengendali (Rr)', clause: 'Pasal 13.3', formulaText: 'Rr = min(Rrw, Rrb)', subText: `Pengendali: ${gov}`, resLabel: 'Rr,gov', resVal: `${fmt(RrGov,2)} kN` },
+        ],
+        recommendations: lasRecs,
+      };
+
+      const steps = [
+        { title: 'Cek Ukuran Kaki (w) & Panjang Minimum (Le)', clause: 'Tabel 23 & §13.3.5', desc: 'Memastikan ukuran las tidak terlalu kecil terhadap tebal pelat agar las tidak retak saat mendingin.', formula: `w ≥ w<sub>min</sub> ; L<sub>e</sub> ≥ max(4w ; 38 mm)`, sub: `w=${w} (≥${wMin} mm) · Le=${fmt(LeUse,0)} (≥${LeMin} mm) · End-return=${endReturn} mm`, resLabel: 'Syarat Minimum', resVal: (wOk && LeOk) ? 'Memenuhi' : 'Kurang' },
+        { title: 'Kapasitas Logam Las Sudut (φe2 = 0,80)', clause: 'Pasal 13.3.2', desc: 'Menghitung kekuatan geser pada bidang tenggorok efektif segitiga las (te = 0,707·w).', formula: `t<sub>e</sub> = 0,707·w ; R<sub>r,w</sub> = 0,80 · 0,60 · F<sub>EXX</sub> · A<sub>we</sub>`, sub: `te=${fmt(te,3)} mm · r_grup=${fmt(rGrup,1)} N/mm · Awe=${fmt(Awe,1)} mm²`, resLabel: 'Kuat Logam Las', resVal: `${fmt(Rrw,2)} kN` },
+        { title: 'Kapasitas Geser Material Dasar (Base Metal)', clause: 'Pasal 13.5.3', desc: 'Memeriksa agar pelat induk tidak leleh atau putus geser di sepanjang tepi garis las.', formula: `R<sub>r,b</sub> = min(0,90·0,58F<sub>y</sub>A<sub>vg</sub> ; 0,80·0,58F<sub>u</sub>A<sub>vn</sub>)`, sub: `Avg=${fmt(Avg,0)} mm² · Rry=${fmt(Rry,2)} kN · Rru=${fmt(Rru,2)} kN`, resLabel: 'Material Dasar', resVal: `${fmt(Rrb,2)} kN` },
+        { title: 'Ketahanan Pengendali Sambungan Las', clause: 'Pasal 13.3', desc: 'Kapasitas akhir sambungan adalah nilai terkecil antara kuat logam las dan pelat dasarnya.', formula: `R<sub>r</sub> = min(R<sub>r,w</sub> ; R<sub>r,b</sub>)`, sub: `Pengendali: ${gov} · Le perlu min = ${fmt(LeReq,1)} mm`, resLabel: 'Kapasitas Rr', resVal: `${fmt(RrGov,2)} kN` },
+      ];
+
+      renderDashboard({
+        isSafe, verdictReason: verdictTextLas,
+        pu: d.Pu, pr: RrGov, ratio: util,
+        heroTitle: 'Perbandingan Kapasitas Las & Pelat (kN)',
+        heroSub: `Pengendali: ${gov} • End-return disarankan: ${endReturn} mm`,
+        heroClause: 'SNI §13.3',
+        heroSvg: svgCompareBars([
+          { label: 'Beban Pu', val: d.Pu, color: '#FF6B8E' },
+          { label: 'Logam Las', val: Rrw, color: '#34D399' },
+          { label: 'Pelat Dasar', val: Rrb, color: '#A5B4FC' },
+        ]),
+        heroPills: [
+          { label: 'Tenggorok te', val: `${fmt(te, 2)} mm` },
+          { label: 'Kuat Las Rrw', val: `${fmt(Rrw, 1)} kN` },
+          { label: 'Pelat Dasar Rrb', val: `${fmt(Rrb, 1)} kN` },
+        ],
+        svgTitle: 'Skema Segitiga Las Sudut',
+        svgSub: `Kaki w = ${w} mm • ${nGaris} garis × Le = ${fmt(LeUse, 0)} mm`,
+        svgBadge: `te = ${fmt(te, 2)} mm`,
+        techSvg: svgFilletWeld(w, te, LeUse, nGaris),
+        propChips: [
+          { label: 'Tahanan / mm (r_grup)', val: `${fmt(rGrup, 0)} N/mm` },
+          { label: 'Luas Efektif (Awe)', val: `${fmt(Awe, 0)} mm²` },
+          { label: 'Panjang Min (Le_min)', val: `${LeMin} mm` },
+          { label: 'End Return (2w)', val: `${endReturn} mm` },
+        ],
+        checks: [
+          { title: 'Kapasitas Total', sub: `Pengendali: ${gov}`, val: `${fmt(util * 100, 1)}%`, pct: util * 100, ok: capOk, badge: capOk ? 'Aman' : 'Overload' },
+          { title: 'Ukuran Kaki Las', sub: `Syarat w ≥ ${wMin} mm`, val: `${w} mm`, pct: Math.min((w / wMin) * 100, 100), ok: wOk, badge: wOk ? 'Memenuhi' : 'Terlalu Kecil' },
+          { title: 'Panjang Efektif Le', sub: `Syarat Le ≥ ${LeMin} mm`, val: `${fmt(LeUse, 0)} mm`, pct: Math.min((LeUse / LeMin) * 100, 100), ok: LeOk, badge: LeOk ? 'Memenuhi' : 'Terlalu Pendek' },
+        ],
+        steps,
+      });
+    }
+
+    // =========================================================================
+    // SHARED DASHBOARD RENDERER (STICKY VERDICT, HERO, SVG, CHECKS, TIMELINE)
+    // =========================================================================
+    function renderDashboard(res) {
+      const pct = Math.min(Math.max((Number.isFinite(res.ratio) ? res.ratio : 1) * 100, 0), 100);
+      const statusBadge = res.isSafe
+        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>AMAN</span>`
+        : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold"><span class="w-2 h-2 rounded-full bg-rose-500"></span>TIDAK AMAN</span>`;
+
+      const barColor = !res.isSafe
+        ? 'bg-gradient-to-r from-[#FF6B8E] to-rose-500'
+        : pct > 85
+          ? 'bg-gradient-to-r from-amber-400 to-orange-500'
+          : 'bg-gradient-to-r from-[#6458C8] to-emerald-500';
+
+      document.getElementById('sticky-verdict-banner').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              ${statusBadge}
+              <span class="font-mono text-xs font-bold text-[#5E6478]">Pu = <strong class="text-[#26293B]">${fmt(res.pu, 1)} kN</strong> / Pr = <strong class="text-[#5245B5]">${fmt(res.pr, 1)} kN</strong></span>
+            </div>
+            <p class="text-xs text-[#5E6478] mt-1.5 leading-snug">${res.verdictReason}</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="text-right">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#7A819A]">Rasio Kapasitas</div>
+              <div class="font-mono text-lg font-extrabold tabular-nums ${res.isSafe ? 'text-[#4C3FA8]' : 'text-rose-600'}">${fmt(res.ratio * 100, 1)}%</div>
+            </div>
+            <button type="button" onclick="openReportModal()" class="px-3.5 py-2 rounded-xl bg-[#ECE9FD] hover:bg-[#DFDAFB] text-[#4C3FA8] text-xs font-extrabold transition cursor-pointer">
+              📋 Salin
+            </button>
+          </div>
+        </div>
+        <div class="mt-3 w-full h-2.5 rounded-full bg-[#ECEEF7] overflow-hidden">
+          <div class="h-full rounded-full transition-all duration-300 ${barColor}" style="width:${pct}%"></div>
+        </div>
+      `;
+
+      // Hero Chart Card
+      document.getElementById('hero-title').textContent = res.heroTitle;
+      document.getElementById('hero-sub').textContent = res.heroSub;
+      document.getElementById('hero-clause').textContent = res.heroClause;
+      document.getElementById('hero-svg').innerHTML = res.heroSvg;
+      document.getElementById('hero-footer-pills').innerHTML = res.heroPills.map((p) => `
+        <div class="bg-white/12 border border-white/15 rounded-2xl px-3 py-2 text-center">
+          <div class="text-[10px] text-white/75 truncate">${p.label}</div>
+          <div class="font-mono text-xs sm:text-sm font-extrabold text-white mt-0.5 tabular-nums">${p.val}</div>
+        </div>`).join('');
+
+      // Technical Schematic SVG Card
+      document.getElementById('svg-card-title').textContent = res.svgTitle;
+      document.getElementById('svg-card-sub').textContent = res.svgSub;
+      document.getElementById('svg-card-badge').textContent = res.svgBadge;
+      document.getElementById('tech-svg').innerHTML = res.techSvg;
+      document.getElementById('prop-chips').innerHTML = res.propChips.map((c) => `
+        <div class="px-3 py-2 rounded-xl bg-[#F7F8FC] border border-[#E8ECF5]">
+          <div class="text-[10px] font-semibold text-[#7A819A] truncate">${c.label}</div>
+          <div class="font-mono text-xs font-extrabold text-[#26293B] mt-0.5 tabular-nums">${c.val}</div>
+        </div>`).join('');
+
+      // 3 Compliance Check Cards
+      document.getElementById('check-cards').innerHTML = res.checks.map((c) => {
+        const cPct = Math.min(Math.max(Number.isFinite(c.pct) ? c.pct : 0, 0), 100);
+        return `
+          <div class="bg-white rounded-[20px] p-4 border border-[#E8ECF5] shadow-xs flex flex-col justify-between gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-[#26293B]">${c.title}</div>
+                <div class="text-[10.5px] text-[#7A819A]">${c.sub}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${c.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${c.badge}</span>
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between mb-1.5">
+                <span class="font-mono text-sm font-extrabold text-[#26293B] tabular-nums">${c.val}</span>
+                <span class="text-[10px] font-bold ${c.ok ? 'text-emerald-600' : 'text-rose-600'}">${c.ok ? '✓ OK' : '✕ Cek'}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#ECEEF7] overflow-hidden">
+                <div class="h-full rounded-full ${c.ok ? 'bg-emerald-500' : 'bg-[#FF6B8E]'}" style="width:${cPct}%"></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Visual Stepper Timeline
+      const tl = document.getElementById('timeline-container');
+      tl.innerHTML = res.steps.map((s, idx) => `
+        <div class="relative pl-10">
+          ${idx < res.steps.length - 1 ? `<div class="absolute left-[13px] top-7 bottom-[-18px] w-[2px] bg-[#E5E9F5]"></div>` : ''}
+          <div class="absolute left-0 top-0.5 w-7 h-7 rounded-full bg-[#6458C8] text-white font-mono text-[11px] font-extrabold flex items-center justify-center shadow-sm">0${idx + 1}</div>
+          <div class="p-3.5 rounded-2xl bg-[#FAFBFD] border border-[#E8ECF5] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm font-extrabold text-[#26293B]">${s.title}</div>
+              <span class="px-2 py-0.5 rounded-md bg-[#ECE9FD] text-[#5245B5] font-mono text-[10px] font-bold">${s.clause}</span>
+            </div>
+            <p class="step-desc beginner-hint text-[11.5px] text-[#6B7280] leading-relaxed">${s.desc}</p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+              <div class="space-y-1">
+                <div class="font-mono text-xs font-semibold text-[#4C3FA8]">${s.formula}</div>
+                <div class="step-sub font-mono text-[11px] text-[#6B7280]">${s.sub}</div>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl bg-white border border-[#DCE0F0] shrink-0 text-right">
+                <div class="text-[9.5px] font-bold uppercase text-[#7A819A]">${s.resLabel}</div>
+                <div class="font-mono text-xs font-extrabold text-[#26293B] tabular-nums">${s.resVal}</div>
+              </div>
+            </div>
+          </div>
+        </div>`).join('');
+      tl.classList.toggle('timeline-compact', app.timelineView === 'compact');
+    }
+
+    // =========================================================================
+    // LIVE DYNAMIC SVG GENERATORS (BUCKLING CURVE, BARS & TECHNICAL SCHEMATICS)
+    // =========================================================================
+    function svgBucklingCurve(Fy, Ag, curLam, curPn, lamMax) {
+      const W = 440, H = 195, padL = 46, padR = 16, padT = 18, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxX = Math.max(200, Math.ceil(curLam / 20) * 20 + 20);
+      const P0 = (Fy * Ag) / 1000;
+      const maxY = P0 * 1.12;
+      const lamTrans = Math.sqrt((2.25 * Math.PI * Math.PI * E_STEEL) / Fy);
+
+      const xMap = (l) => padL + (Math.min(l, maxX) / maxX) * plotW;
+      const yMap = (p) => padT + plotH - (Math.min(Math.max(p, 0), maxY) / maxY) * plotH;
+
+      let ptsIn = [], ptsEl = [];
+      for (let l = 2; l <= maxX; l += 2) {
+        const pe = (Math.PI * Math.PI * E_STEEL * Ag) / (l * l * 1000);
+        const r = P0 / pe;
+        const pn = r <= 2.25 ? Math.pow(0.658, r) * P0 : 0.877 * pe;
+        const coord = `${xMap(l).toFixed(1)},${yMap(pn).toFixed(1)}`;
+        if (l <= lamTrans) ptsIn.push(coord);
+        else ptsEl.push(coord);
+      }
+      if (ptsIn.length && ptsEl.length) ptsEl.unshift(ptsIn[ptsIn.length - 1]);
+
+      const cx = xMap(curLam), cy = yMap(curPn);
+      const tx = xMap(lamTrans);
+      const lx = xMap(lamMax);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto max-h-[205px]">
+          <defs>
+            <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF6B8E" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#FF6B8E" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <!-- Gridlines -->
+          ${[0.25, 0.5, 0.75, 1].map((f) => {
+            const y = padT + plotH * (1 - f);
+            return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 3"/>
+                    <text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="rgba(255,255,255,0.7)" font-size="9" font-family="JetBrains Mono">${fmt(maxY * f, 0)}</text>`;
+          }).join('')}
+          <!-- Axes -->
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.35)"/>
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.35)"/>
+          <!-- Transition Line (P0/Pe = 2.25) -->
+          ${lamTrans < maxX ? `
+            <line x1="${tx}" y1="${padT}" x2="${tx}" y2="${padT + plotH}" stroke="#FDE047" stroke-width="1" stroke-dasharray="4 3" opacity="0.75"/>
+            <text x="${tx + 4}" y="${padT + 10}" fill="#FDE047" font-size="8.5" font-family="JetBrains Mono">Batas Inelastik (${fmt(lamTrans,0)})</text>
+          ` : ''}
+          <!-- Max Slenderness Line -->
+          ${lamMax < maxX ? `
+            <line x1="${lx}" y1="${padT}" x2="${lx}" y2="${padT + plotH}" stroke="#34D399" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/>
+            <text x="${lx - 4}" y="${padT + plotH - 5}" text-anchor="end" fill="#34D399" font-size="8.5" font-family="JetBrains Mono">Batas ${lamMax}</text>
+          ` : ''}
+          <!-- Area & Curves -->
+          <polygon points="${padL},${padT + plotH} ${ptsIn.join(' ')} ${ptsEl.join(' ')} ${W - padR},${padT + plotH}" fill="url(#curveFill)"/>
+          <polyline points="${ptsIn.join(' ')}" fill="none" stroke="#FF8BA7" stroke-width="2.6" stroke-linecap="round"/>
+          <polyline points="${ptsEl.join(' ')}" fill="none" stroke="#C4B5FD" stroke-width="2.4" stroke-dasharray="5 3" stroke-linecap="round"/>
+          <!-- Active Member Glowing Marker -->
+          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${padT + plotH}" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>
+          <circle cx="${cx}" cy="${cy}" r="9" fill="#FF6B8E" class="pulse-ring"/>
+          <circle cx="${cx}" cy="${cy}" r="5" fill="#FF6B8E" stroke="#FFFFFF" stroke-width="2"/>
+          <rect x="${Math.min(cx + 8, W - 115)}" y="${Math.max(cy - 22, padT)}" width="102" height="22" rx="6" fill="rgba(28,25,56,0.88)"/>
+          <text x="${Math.min(cx + 59, W - 64)}" y="${Math.max(cy - 8, padT + 14)}" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700" font-family="JetBrains Mono">KL/r=${fmt(curLam,1)} · ${fmt(curPn,0)}kN</text>
+          <!-- X Axis Labels -->
+          ${[0, 50, 100, 150, 200].filter((v) => v <= maxX).map((v) => `
+            <text x="${xMap(v)}" y="${H - 8}" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="9" font-family="JetBrains Mono">${v}</text>
+          `).join('')}
+          <text x="${W - padR}" y="${H - 8}" text-anchor="end" fill="rgba(255,255,255,0.65)" font-size="8.5" font-weight="700">KL/r</text>
+        </svg>
+      `;
+    }
+
+    function svgCompareBars(items) {
+      const W = 420, H = 185, padL = 20, padR = 20, padT = 24, padB = 30;
+      const maxVal = Math.max(...items.map((i) => Number.isFinite(i.val) ? i.val : 0), 10) * 1.18;
+      const barW = Math.min(72, (W - padL - padR) / items.length - 26);
+      const step = (W - padL - padR) / items.length;
+      const baseY = H - padB;
+      const maxH = baseY - padT;
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto max-h-[195px]">
+          <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="rgba(255,255,255,0.3)"/>
+          ${items.map((it, idx) => {
+            const v = Number.isFinite(it.val) ? Math.max(0, it.val) : 0;
+            const bh = Math.max(6, (v / maxVal) * maxH);
+            const cx = padL + step * idx + step / 2;
+            const x = cx - barW / 2;
+            const y = baseY - bh;
+            return `
+              <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="10" fill="${it.color}" opacity="0.92"/>
+              <text x="${cx}" y="${y - 7}" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800" font-family="JetBrains Mono">${fmt(v, 1)} kN</text>
+              <text x="${cx}" y="${H - 10}" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="10" font-weight="700">${it.label}</text>
+            `;
+          }).join('')}
+        </svg>
+      `;
+    }
+
+    function svgSectionTekan(d) {
+      if (d.shape === 'psr') {
+        const ratio = Math.min(Math.max(d.B / safePos(d.H, 100), 0.45), 1.8);
+        const h = ratio >= 1 ? 110 / ratio : 110;
+        const w = ratio >= 1 ? 110 : 110 * ratio;
+        const x = 130 - w / 2, y = 90 - h / 2;
+        const tPx = Math.max(6, Math.min(20, (d.t / safePos(Math.max(d.B, d.H), 100)) * 110));
+        return `
+          <svg viewBox="0 0 260 180" class="w-full h-auto max-h-[175px]">
+            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#6458C8" fill-opacity="0.22" stroke="#5245B5" stroke-width="2.2"/>
+            <rect x="${x + tPx}" y="${y + tPx}" width="${Math.max(10, w - 2 * tPx)}" height="${Math.max(10, h - 2 * tPx)}" rx="2" fill="#FAFBFD" stroke="#5245B5" stroke-width="1.5"/>
+            <line x1="${x}" y1="${y - 14}" x2="${x + w}" y2="${y - 14}" stroke="#FF6B8E" stroke-width="1.5"/>
+            <text x="130" y="${y - 20}" text-anchor="middle" fill="#5245B5" font-size="10.5" font-weight="700" font-family="JetBrains Mono">B = ${d.B} mm</text>
+            <line x1="${x + w + 14}" y1="${y}" x2="${x + w + 14}" y2="${y + h}" stroke="#FF6B8E" stroke-width="1.5"/>
+            <text x="${x + w + 20}" y="93" fill="#5245B5" font-size="10.5" font-weight="700" font-family="JetBrains Mono">H=${d.H}</text>
+            <text x="130" y="${y + h + 20}" text-anchor="middle" fill="#FF6B8E" font-size="10" font-weight="700" font-family="JetBrains Mono">t = ${d.t} mm</text>
+          </svg>`;
+      }
+      if (d.shape === 'wf') {
+        const h = 114, w = Math.min(115, Math.max(55, (d.wfBf / safePos(d.wfH, 200)) * 114));
+        const x = 130 - w / 2, y = 90 - h / 2;
+        const tf = Math.max(8, Math.min(18, (d.wfTf / safePos(d.wfH, 200)) * 114));
+        const tw = Math.max(6, Math.min(16, (d.wfTw / safePos(d.wfBf, 200)) * w));
+        return `
+          <svg viewBox="0 0 260 180" class="w-full h-auto max-h-[175px]">
+            <path d="M${x},${y} h${w} v${tf} h${-(w - tw) / 2} v${h - 2 * tf} h${(w - tw) / 2} v${tf} h${-w} v${-tf} h${(w - tw) / 2} v${-(h - 2 * tf)} h${-(w - tw) / 2} Z"
+              fill="#6458C8" fill-opacity="0.24" stroke="#5245B5" stroke-width="2"/>
+            <text x="130" y="${y - 10}" text-anchor="middle" fill="#5245B5" font-size="10.5" font-weight="700" font-family="JetBrains Mono">Bf = ${d.wfBf} mm</text>
+            <text x="${x + w + 12}" y="93" fill="#5245B5" font-size="10.5" font-weight="700" font-family="JetBrains Mono">H=${d.wfH}</text>
+            <text x="130" y="${y + h + 18}" text-anchor="middle" fill="#FF6B8E" font-size="9.5" font-weight="700" font-family="JetBrains Mono">tw=${d.wfTw} · tf=${d.wfTf} mm</text>
+          </svg>`;
+      }
+      if (d.shape === 'chs') {
+        const rOut = 54;
+        const rIn = Math.max(18, rOut - Math.max(7, (d.chsT / safePos(d.D, 200)) * 108));
+        return `
+          <svg viewBox="0 0 260 180" class="w-full h-auto max-h-[175px]">
+            <circle cx="130" cy="90" r="${rOut}" fill="#6458C8" fill-opacity="0.22" stroke="#5245B5" stroke-width="2.2"/>
+            <circle cx="130" cy="90" r="${rIn}" fill="#FAFBFD" stroke="#5245B5" stroke-width="1.5"/>
+            <line x1="76" y1="90" x2="184" y2="90" stroke="#FF6B8E" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <text x="130" y="24" text-anchor="middle" fill="#5245B5" font-size="10.5" font-weight="700" font-family="JetBrains Mono">ØD = ${d.D} mm</text>
+            <text x="130" y="166" text-anchor="middle" fill="#FF6B8E" font-size="10" font-weight="700" font-family="JetBrains Mono">t = ${d.chsT} mm</text>
+          </svg>`;
+      }
+      if (d.shape === 'siku') {
+        const w = 96, h = 96, tPx = 14, x = 82, y = 40;
+        return `
+          <svg viewBox="0 0 260 180" class="w-full h-auto max-h-[175px]">
+            <path d="M${x},${y} h${tPx} v${h - tPx} h${w - tPx} v${tPx} h${-w} Z" fill="#6458C8" fill-opacity="0.25" stroke="#5245B5" stroke-width="2"/>
+            <text x="${x + w / 2}" y="${y + h + 20}" text-anchor="middle" fill="#5245B5" font-size="10.5" font-weight="700" font-family="JetBrains Mono">B1 = ${d.L1} mm</text>
+            <text x="${x - 8}" y="${y + h / 2}" text-anchor="end" fill="#5245B5" font-size="10.5" font-weight="700" font-family="JetBrains Mono">B2=${d.L2}</text>
+            <text x="${x + w - 10}" y="${y + 20}" fill="#FF6B8E" font-size="10" font-weight="700" font-family="JetBrains Mono">t=${d.Lt} mm</text>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 260 180" class="w-full h-auto max-h-[175px]">
+          <rect x="65" y="45" width="130" height="90" rx="14" fill="#6458C8" fill-opacity="0.14" stroke="#5245B5" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="130" y="84" text-anchor="middle" fill="#5245B5" font-size="11.5" font-weight="800" font-family="JetBrains Mono">Ag = ${fmt(d.manAg, 0)} mm²</text>
+          <text x="130" y="106" text-anchor="middle" fill="#FF6B8E" font-size="10.5" font-weight="700" font-family="JetBrains Mono">r_min = ${fmt(d.manR, 2)} mm</text>
+        </svg>`;
+    }
+
+    function svgSectionTarik(d, An) {
+      const nH = Math.min(Math.max(0, d.nLubang), 5);
+      const holes = [];
+      for (let i = 0; i < nH; i++) {
+        const cy = 48 + ((i + 0.5) / Math.max(1, nH)) * 84;
+        holes.push(`<circle cx="130" cy="${cy}" r="8" fill="#FAFBFD" stroke="#FF6B8E" stroke-width="2.2"/>`);
+      }
+      return `
+        <svg viewBox="0 0 260 180" class="w-full h-auto max-h-[175px]">
+          <!-- Tension Arrows -->
+          <path d="M12,90 h32 M12,90 l8,-6 M12,90 l8,6" stroke="#FF6B8E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M248,90 h-32 M248,90 l-8,-6 M248,90 l-8,6" stroke="#FF6B8E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <!-- Plate Body -->
+          <rect x="48" y="42" width="164" height="96" rx="8" fill="#6458C8" fill-opacity="0.2" stroke="#5245B5" stroke-width="2"/>
+          <!-- Critical Cut Line -->
+          <line x1="130" y1="32" x2="130" y2="148" stroke="#FF6B8E" stroke-width="1.5" stroke-dasharray="4 3"/>
+          ${holes.join('')}
+          <text x="130" y="24" text-anchor="middle" fill="#5245B5" font-size="10" font-weight="700" font-family="JetBrains Mono">Potongan Kritis (${d.nLubang} × Ø${d.dh})</text>
+          <text x="130" y="166" text-anchor="middle" fill="${An > 0 ? '#5245B5' : '#E11D48'}" font-size="10" font-weight="700" font-family="JetBrains Mono">An = ${fmt(An, 0)} mm²</text>
+        </svg>`;
+    }
+
+    function svgBoltGrid(d, nTotal) {
+      const rows = d.mode === 'analisis' ? Math.min(d.nBaris, 4) : (nTotal <= 2 ? 1 : 2);
+      const cols = d.mode === 'analisis' ? Math.min(d.nKolom, 5) : Math.min(Math.ceil(nTotal / rows), 5);
+      const px = 42, py = 32, pw = 176, ph = 110;
+      const dots = [];
+      let count = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (d.mode === 'desain' && count >= nTotal) break;
+          const cx = px + 30 + (cols === 1 ? (pw - 60) / 2 : (c / (cols - 1)) * (pw - 60));
+          const cy = py + 28 + (rows === 1 ? (ph - 56) / 2 : (r / (rows - 1)) * (ph - 56));
+          dots.push(`<circle cx="${cx}" cy="${cy}" r="8" fill="#6458C8" stroke="#FFFFFF" stroke-width="2"/>`);
+          dots.push(`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#FF6B8E" stroke-width="1.2" stroke-dasharray="2 2"/>`);
+          count++;
+        }
+      }
+      return `
+        <svg viewBox="0 0 260 180" class="w-full h-auto max-h-[175px]">
+          <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="8" fill="#6458C8" fill-opacity="0.14" stroke="#5245B5" stroke-width="2"/>
+          ${dots.join('')}
+          <text x="130" y="20" text-anchor="middle" fill="#5245B5" font-size="10" font-weight="700" font-family="JetBrains Mono">p=${d.p} · g=${d.g} · e=${d.e} mm</text>
+          <text x="130" y="164" text-anchor="middle" fill="#FF6B8E" font-size="10" font-weight="700" font-family="JetBrains Mono">M${d.d} (dh=${d.dh} mm) • Total ${nTotal} baut</text>
+        </svg>`;
+    }
+
+    function svgFilletWeld(w, te, Le, nGaris) {
+      return `
+        <svg viewBox="0 0 260 180" class="w-full h-auto max-h-[175px]">
+          <!-- Vertical & Horizontal Base Plates -->
+          <rect x="46" y="24" width="22" height="114" fill="#6458C8" fill-opacity="0.22" stroke="#5245B5" stroke-width="2"/>
+          <rect x="46" y="116" width="166" height="22" fill="#6458C8" fill-opacity="0.22" stroke="#5245B5" stroke-width="2"/>
+          <!-- Fillet Weld Triangle -->
+          <polygon points="68,116 68,52 132,116" fill="#FF6B8E" fill-opacity="0.35" stroke="#FF6B8E" stroke-width="2.4"/>
+          <!-- Effective Throat Line -->
+          <line x1="68" y1="116" x2="100" y2="84" stroke="#5245B5" stroke-width="2.2" stroke-dasharray="4 2"/>
+          <text x="114" y="76" fill="#5245B5" font-size="10.5" font-weight="800" font-family="JetBrains Mono">te = ${fmt(te, 2)} mm</text>
+          <text x="100" y="156" text-anchor="middle" fill="#FF6B8E" font-size="10.5" font-weight="700" font-family="JetBrains Mono">w = ${w} mm</text>
+          <text x="184" y="48" text-anchor="middle" fill="#5245B5" font-size="10" font-weight="700" font-family="JetBrains Mono">${nGaris} garis las</text>
+          <text x="184" y="64" text-anchor="middle" fill="#7A819A" font-size="9.5" font-weight="700" font-family="JetBrains Mono">Le = ${fmt(Le, 0)} mm</text>
+        </svg>`;
+    }
+
+    // Initialize Application Safely on Load
+    window.onload = function () {
+      switchTab('tekan');
+    };
+  </script>
+</body>
+</html>
